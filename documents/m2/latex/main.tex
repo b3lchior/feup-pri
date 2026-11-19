@@ -89,6 +89,43 @@
     year = {2026},
     url = {https://developer.imdb.com/non-commercial-datasets/}
   }
+  @misc{solr,
+    author = {{Apache Software Foundation}},
+    title = {Apache Solr Reference Guide, version 10},
+    year = {2026},
+    url = {https://solr.apache.org/guide/solr/latest/},
+    note = {Accessed 2026-11-18}
+  }
+  @misc{solrfilters,
+    author = {{Apache Software Foundation}},
+    title = {Apache Solr Reference Guide: Analyzers, Tokenizers and Filters},
+    year = {2026},
+    url = {https://solr.apache.org/guide/solr/latest/indexing-guide/filters.html},
+    note = {Accessed 2026-11-18}
+  }
+  @misc{solredismax,
+    author = {{Apache Software Foundation}},
+    title = {Apache Solr Reference Guide: Extended DisMax Query Parser},
+    year = {2026},
+    url = {https://solr.apache.org/guide/solr/latest/query-guide/edismax-query-parser.html},
+    note = {Accessed 2026-11-18}
+  }
+  @misc{solrgrouping,
+    author = {{Apache Software Foundation}},
+    title = {Apache Solr Reference Guide: Result Grouping},
+    year = {2026},
+    url = {https://solr.apache.org/guide/solr/latest/query-guide/result-grouping.html},
+    note = {Accessed 2026-11-18}
+  }
+  @article{porter1980,
+    author = {Martin F. Porter},
+    title = {An Algorithm for Suffix Stripping},
+    journal = {Program},
+    volume = {14},
+    number = {3},
+    pages = {130--137},
+    year = {1980}
+  }
 \end{filecontents*}
 
 \documentclass[sigconf]{acmart}
@@ -316,63 +353,170 @@ Based on the exploratory analysis and the structure of the documents, we identif
 \end{enumerate}
 
 \section{Milestone 1 Improvements}
+After the first milestone we made the pipeline reproducible across machines and independent of the other films, which changed three things:
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Frozen live inputs.} The Wikidata links and the Wikipedia titles and articles are no longer downloaded by \texttt{make}. They are copied from a \texttt{snapshot} folder kept in the repository, so every machine builds the same documents, and \texttt{make refresh} is the only way to renew them. The snapshot was retaken on 2026-10-23: Wikidata now links one more film, \emph{The Island}, and 666 articles had a newer revision.
+  \item \textbf{Stable sampling.} The sampler used to shuffle all reviews with a fixed seed, so adding one film changed the choice for about 51,000 reviews. It now ranks each review by a hash of its own identifier, so the choice for a film depends only on its own reviews. As a result, 116,616 reviews of the first collection were replaced by others.
+  \item \textbf{Language field.} The \texttt{translated} flag was replaced by a \texttt{language} field, detected by comparing the most common words of each language. 1,188 reviews (0.27\%) are not in English, nearly all critic quotes from a few sites, and the improved queries leave them out (Section~\ref{sec:retrieval}).
+\end{itemize}
+
+The collection now has 1,493 films and 438,629 reviews (259,339 from audiences and 179,290 from critics), against 1,492 and 438,157 in the first build. A rebuild from scratch reproduces every data file byte by byte. The sections above describe the first build, and their numbers and figures differ only slightly from the current ones.
 
 \section{Information Retrieval}
+We index and search the collection with Apache Solr~\cite{solr} 10.1.0, running in a Docker container. As in the data pipeline, a \texttt{makefile} automates the process: one command starts the container, loads the schema and posts \texttt{reviews.jsonl}, and a second one builds the improved index. The two retrieval setups, baseline and improved, are two Solr cores filled from the same file. They differ in how the text is analyzed (Section~\ref{sec:indexing}) and in the parameters of the queries (Section~\ref{sec:retrieval}).
 
 \subsection{Document Characterization}
+The documents to index are the 438,629 review documents of the final collection (259,339 from audiences and 179,290 from critics) about 1,493 films. We chose the \textbf{review}, and not the film, as the unit of indexing. A film document would merge audience and critic reviews into one text, while a review document keeps its text, rating and perspective together, so a single index can be searched, filtered and compared by perspective, the central feature of PRrevIews. Since users look for films, the results are grouped by film at query time (Section~\ref{sec:retrieval}).
+
+Table~\ref{tab:schema} shows how the fields are indexed. The \textbf{free-text fields} are the review \texttt{text} (the full review or, when it was not recovered, the critic's quote), the audience review title (\texttt{summary}), the critic's \texttt{quote}, and the film title and plot summary copied into each review. The plot summary is searchable but not stored, since it would repeat the same text in every review of a film. \textbf{Categorical fields} (perspective, text kind, verdict, language, genres, publication, author and the film identifiers) are kept as exact values to filter, facet and group, and \textbf{numeric fields and the date} have native types to sort and filter by range and, in the next milestone, to use in scoring functions. The link to the full review and the original score are only stored, for display. The film documents, with their Wikipedia articles, are not indexed in this milestone.
+
+\begin{table*}[t]
+  \centering
+  \caption{Field types of the index in the baseline and the improved setup}
+  \label{tab:schema}
+  \small
+  \begin{tabularx}{\textwidth}{XXll}
+    \toprule
+    \textbf{Fields} & \textbf{Role} & \textbf{Baseline} & \textbf{Improved} \\
+    \midrule
+    \texttt{text}, \texttt{summary}, \texttt{quote}, \texttt{film_plot_summary} & free text, searched & \texttt{largeText} & \texttt{review_text_en} \\
+    \texttt{film_title} & free text, indexed & \texttt{largeText} & \texttt{title_text} \\
+    \texttt{perspective}, \texttt{text_kind}, \texttt{verdict}, \texttt{language}, \texttt{author}, \texttt{publication}, \texttt{film_genres}, \texttt{film_imdb_id}, \texttt{film_wikidata_id} & exact values: filter, facet, group & \multicolumn{2}{l}{\texttt{string}} \\
+    \texttt{is_spoiler}, \texttt{top_critic} & filter & \multicolumn{2}{l}{\texttt{boolean}} \\
+    \texttt{score}, \texttt{film_imdb_rating} & sort, range filter & \multicolumn{2}{l}{\texttt{pfloat}} \\
+    \texttt{word_count}, \texttt{film_year}, \texttt{film_tomatometer}, \texttt{film_audience_score} & sort, range filter & \multicolumn{2}{l}{\texttt{pint}} \\
+    \texttt{date} & sort, range filter & \multicolumn{2}{l}{\texttt{pdate}} \\
+    \texttt{url}, \texttt{original_score} & display only & \multicolumn{2}{l}{\texttt{string}, not indexed} \\
+    \bottomrule
+  \end{tabularx}
+\end{table*}
 
 \subsection{Indexing Process}
+\label{sec:indexing}
+Solr builds an inverted index for each text field~\cite{manning2008}. The analyzer of a field type, a tokenizer followed by token filters~\cite{solrfilters}, decides which terms are stored and how a query term is matched against them. The two indexes differ only in these analyzers (Table~\ref{tab:schema}).
+
+The \textbf{baseline} (type \texttt{largeText}, core \texttt{reviews}) keeps the text close to what was written. Documents and queries go through the same chain: \texttt{StandardTokenizer}, which splits the text into words; \texttt{ASCIIFoldingFilter} with \texttt{preserveOriginal}, which also indexes the unaccented form of accented words, so that \emph{cliché} and \emph{cliche} match each other; and \texttt{LowerCaseFilter}. There is no stemming and no stop word removal, so a query term only matches the same word.
+
+The \textbf{improved} index (type \texttt{review_text_en}, core \texttt{reviews_improved}) normalizes the English text further, again with one chain for documents and queries. \texttt{English\-Possessive\-Filter} removes \emph{'s}, so \emph{film's} becomes \emph{film}. After lower-casing and accent folding, a \textbf{stop word filter} removes 51 English function words (\emph{the}, \emph{it}, \emph{with}, \ldots) and the \textbf{Porter stemmer}~\cite{porter1980} reduces each word to a stem, so that \emph{critic} and \emph{critics}, or \emph{like}, \emph{liked} and \emph{likes}, become the same term. The stop list deliberately keeps negations and contrasts (\emph{no}, \emph{not}, \emph{never}, \emph{but}, \emph{although}, \emph{despite}, \emph{however}), because the information needs depend on them, as in ``great acting \emph{but} slow pacing''. Film titles use a lighter chain (\texttt{title_text}: lower-casing and accent folding only), because stop words and stems would damage titles such as \emph{It} or \emph{Her}.
+
+Every field is declared explicitly through the Schema API instead of being guessed by Solr: guessed fields are multi-valued, which prevents grouping the results by film and using numbers in scoring functions, and the film identifier would be split into tokens. Both cores are filled with the same file, in a single request to Solr's JSON update handler, with the review identifier as unique key.
 
 \subsection{Retrieval Process and Setup}
+\label{sec:retrieval}
+Each information need is a JSON request to Solr's \texttt{select} handler (Table~\ref{tab:params}). The query is written as a sentence, as a user would type it, and not as hand-picked keywords. The Extended DisMax parser~\cite{solredismax} accepts such sentences without any query syntax and searches several fields at once, scoring each query term with the field where it fits best. The ranking is done by BM25, the default similarity of Solr ($k_1=1.2$, $b=0.75$)~\cite{manning2008}, whose length normalization answers the need identified in Section~\ref{sec:eda}.
+
+The \textbf{baseline} requests are the simplest ones: \texttt{qf} lists the three review text fields (\texttt{text}, \texttt{summary} and \texttt{quote}) with equal weights, and no minimum-match is set, so a review matches when it contains \emph{any} query term. The film title and plot summary are indexed but not searched.
+
+The \textbf{improved} requests add four things (Table~\ref{tab:params}). (1) \emph{Field weights}: the audience review title and the critic quote count twice as much as the review text, since they are short and often state the opinion, and the plot summary is searched too, to match needs about the story and its setting. (2) \emph{Phrase boosts} (\texttt{pf2} and \texttt{pf3}): a review scores higher when pairs or triples of adjacent query terms occur together, up to two positions apart. (3) \emph{Minimum match} (\texttt{mm}): queries of up to two terms need all of them, and longer ones need all but a quarter of the terms, rounded down, or all but three if they have more than nine. (4) \emph{Filters}: only English reviews are searched, which leaves out 1,188 reviews in other languages, and the need about what the audience found (the fourth) is also restricted to audience reviews.
+
+\begin{table*}[t]
+  \centering
+  \caption{Query parameters of the baseline and the improved setup. In a field list, \texttt{field\textasciicircum n} gives the field the weight $n$.}
+  \label{tab:params}
+  \small
+  \begin{tabularx}{\textwidth}{lXX}
+    \toprule
+    \textbf{Parameter} & \textbf{Baseline} & \textbf{Improved} \\
+    \midrule
+    \texttt{q} & \multicolumn{2}{l}{the information need, as a sentence} \\
+    \texttt{defType} & \multicolumn{2}{l}{\texttt{edismax}} \\
+    \texttt{qf} & \texttt{text summary quote} & \texttt{text summary\textasciicircum 2 quote\textasciicircum 2 film_plot_summary} \\
+    \texttt{pf2}, \texttt{pf3} & --- & \texttt{text\textasciicircum 2 summary\textasciicircum 4 quote\textasciicircum 4} \\
+    \texttt{ps2}, \texttt{ps3} & --- & \texttt{2} \\
+    \texttt{mm} & not set (any term) & \texttt{2<-25\% 9<-3} \\
+    \texttt{filter} & --- & \texttt{language:en}, and \texttt{perspective:audience} for the fourth need \\
+    \texttt{group}, \texttt{group.field}, \texttt{group.main} & \multicolumn{2}{l}{\texttt{true}, \texttt{film_imdb_id}, \texttt{true}} \\
+    \texttt{rows} & \multicolumn{2}{l}{30} \\
+    \texttt{fl} & \multicolumn{2}{l}{film ID, title, year, ratings, perspective, relevance score} \\
+    \bottomrule
+  \end{tabularx}
+\end{table*}
+
+In the baseline, function words take part in the matching too: for the first information need, \emph{the} and \emph{it} alone match 400,536 of the 438,629 reviews (91\%), and the full query matches 404,272. They add little to the BM25 score, because they occur in almost every review, but they make almost every review a candidate. The improved index removes them with its stop list, and the minimum-match rule requires most of the remaining terms.
+
+Users look for films, not for reviews, so the matching reviews are \textbf{grouped by film}~\cite{solrgrouping}: each film is ranked by its best-scoring review, and the 30 best films are returned with the details of that review (its perspective, for instance) and of the film. The same list is used for the evaluation, since relevance is judged per film.
+
+We compare three configurations. The \emph{baseline} is the baseline index with the baseline requests, the \emph{improved} setup is the improved index with the improved requests, and \emph{analysis only} runs the baseline requests on the improved index. The first two measure what we gained in total, and the third separates the contribution of the index (baseline against analysis only) from that of the request parameters (analysis only against improved).
 
 \section{Evaluation}
+We evaluate the effectiveness of the system, its ability to find the right films, and not its efficiency. The five information needs (Q1--Q5) are run in three configurations (Section~\ref{sec:retrieval}): the baseline, the improved setup, and \emph{analysis only}, which runs the baseline requests on the improved index so that the effect of the index can be separated from that of the request parameters.
+
+\textbf{Relevance judgements.} Results are films, so relevance is judged per film, as relevant or not. For each need we first judged the 30 films returned by the baseline, and then the films in the top 30 of the other two configurations that were not judged yet, as in pooling. Each film was shown with its plot summary and its two best matching reviews, with the query words highlighted. A film that no configuration returns is never shown and counts as not relevant, so recall is relative to the judged films and not to all the relevant films of the collection, which are unknown. There are 114 relevant films (13, 20, 29, 29 and 23 for the five needs).
+
+\textbf{Metrics.} The results are scored with \texttt{trec_eval}. We report Average Precision (AP), which divides by all the relevant films, so a relevant film that is not returned counts as zero, and its mean over the needs (MAP); precision at 10 (P@10), the share of relevant films on the first page of results; and recall at 30 (R@30), the share of the relevant films that are among the 30 returned. Table~\ref{tab:results} shows the values for every need, and Figure~\ref{fig:comparison} (annex) plots AP and P@10.
+
+\begin{table*}[t]
+  \centering
+  \caption{AP, P@10 and R@30 of the baseline (B), analysis only (A) and improved (I) configurations for each information need. The last row is the mean over the needs, which is MAP for AP. The best value of each row and metric is in bold.}
+  \label{tab:results}
+  \small
+  \begin{tabular}{lccccccccc}
+    \toprule
+    & \multicolumn{3}{c}{\textbf{AP}} & \multicolumn{3}{c}{\textbf{P@10}} & \multicolumn{3}{c}{\textbf{R@30}} \\
+    \cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(lr){8-10}
+    & B & A & I & B & A & I & B & A & I \\
+    \midrule
+    Q1 & 0.085 & 0.063 & \textbf{0.289} & 0.200 & 0.200 & \textbf{0.500} & 0.385 & 0.231 & \textbf{0.615} \\
+    Q2 & 0.277 & \textbf{0.450} & 0.449 & 0.600 & 0.600 & \textbf{0.700} & 0.450 & \textbf{0.700} & \textbf{0.700} \\
+    Q3 & 0.172 & 0.328 & \textbf{0.513} & 0.600 & 0.500 & \textbf{0.800} & 0.310 & 0.552 & \textbf{0.655} \\
+    Q4 & 0.126 & \textbf{0.217} & 0.210 & \textbf{0.500} & 0.300 & 0.300 & 0.276 & \textbf{0.483} & \textbf{0.483} \\
+    Q5 & 0.291 & \textbf{0.384} & 0.331 & 0.600 & \textbf{0.700} & 0.400 & 0.391 & \textbf{0.609} & 0.565 \\
+    \midrule
+    Mean & 0.190 & 0.288 & \textbf{0.359} & 0.500 & 0.460 & \textbf{0.540} & 0.362 & 0.515 & \textbf{0.604} \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
 
 \subsection{Audience--Critic Disagreement}
-\textbf{Information Need:}
+\textbf{Information Need:} Identify films that audiences enjoyed even though professional critics gave them negative reviews.
 
-\textbf{Relevance Judgement:}
+\textbf{Relevance Judgement:} A film is relevant if its reviews show that audiences enjoyed it although critics disliked it. The 13 relevant films also fit the scores: all have a Tomatometer of at most 56 and an audience score 11 to 55 points above it.
 
-\textbf{Query:}
+\textbf{Query:} \emph{audiences liked the film although critics disliked it}
 
-\textbf{Result Analysis:}
+\textbf{Result Analysis:} This is the hardest need for a text index, because it compares two perspectives and not a topic. The baseline returns 5 of the 13 relevant films in its top 30 (AP 0.085, P@10 0.20) and analysis only returns 3 (AP 0.063), so a better index alone does not help. The improved requests return 8 and place 5 of them in the top 10 (AP 0.289, P@10 0.50). The relevant films are those whose audience reviews talk about the critics, such as the reviews of \emph{National Treasure} and \emph{The Lone Ranger}, which say that critics disliked the film. The phrase boosts reward these words when they appear together, once stemming makes \emph{dislike}, \emph{disliked} and \emph{dislikes} the same term, and the boosted review titles often state the opinion. There are still false positives: the first result, \emph{Green Lantern}, has a review arguing that the critics are wrong, but its audience score is only 45. Text alone cannot tell whether the audience really liked a film, which suggests combining it with the gap between the two scores.
 
 \subsection{Themes and Atmosphere}
-\textbf{Information Need:}
+\textbf{Information Need:} Find films whose reviews discuss coping with grief and the loss of a loved one.
 
-\textbf{Relevance Judgement:}
+\textbf{Relevance Judgement:} A film is relevant if its story, or what its reviews say about it, is about coping with grief and the loss of a loved one.
 
-\textbf{Query:}
+\textbf{Query:} \emph{films about coping with grief and the loss of a loved one}
 
-\textbf{Result Analysis:}
+\textbf{Result Analysis:} Both new configurations find 14 of the 20 relevant films in their top 30, against 9 for the baseline (AP 0.450 and 0.449 against 0.277). The field and phrase boosts add nothing here, so the gain comes from the index: the stemmer matches \emph{coping} with \emph{cope} and \emph{loved} with \emph{love}, and function words no longer count as matches. This need is a topic spread over the whole review, with no fixed phrase to reward. The improved setup still reaches the best P@10 (0.70).
 
 \subsection{Strengths and Weaknesses}
-\textbf{Information Need:}
+\textbf{Information Need:} Find films praised for their acting but criticized for slow pacing.
 
-\textbf{Relevance Judgement:}
+\textbf{Relevance Judgement:} A film is relevant if its reviews praise the acting and also complain that the pace is slow.
 
-\textbf{Query:}
+\textbf{Query:} \emph{great acting but slow pacing}
 
-\textbf{Result Analysis:}
+\textbf{Result Analysis:} This is where the improved setup works best: AP 0.172, 0.328 and 0.513, and P@10 0.60, 0.50 and 0.80 for the baseline, analysis only and improved, with 19 of the 29 relevant films in the top 30 against 9 for the baseline. The query has two linked parts, \emph{great acting} and \emph{slow pacing}, joined by \emph{but}, which the stop list keeps. The improved requests favour reviews whose title says it in one line, such as ``Great Scenery, Excellent Acting, But Slow, Very Slow.'' and ``Good movie but very slow paced'', and the phrase boosts reward words that occur together. Stemming makes \emph{pacing} and \emph{paced} the same term. The index alone gives less than half of the gain in AP (+0.156 of +0.341).
 
 \subsection{Perspective Comparison}
-\textbf{Information Need:}
+\textbf{Information Need:} Find films whose audience reviews describe the story as confusing.
 
-\textbf{Relevance Judgement:}
+\textbf{Relevance Judgement:} A film is relevant if its audience reviews describe the story or the plot as confusing.
 
-\textbf{Query:}
+\textbf{Query:} \emph{films where the audience found the story confusing}
 
-\textbf{Result Analysis:}
+\textbf{Result Analysis:} The configurations disagree. P@10 is better in the baseline (0.50 against 0.30 in the other two), but the new configurations are better further down the list: AP 0.126 against 0.217 and 0.210, and 14 of the 29 relevant films in the top 30 against 8. Stemming finds reviews that say the story was \emph{confused} or \emph{confusing}, but the top of the improved list is noisy. Its first result, \emph{Hannibal}, matches through generic words (\emph{story}, \emph{audience}, \emph{found}, \emph{where}). The query has six terms after the stop list and the minimum-match rule needs all but one of them, so \emph{confusing}, the only word that carries the need, can be missing, and the phrase boosts reward common pairs such as \emph{audience found}. The audience-only filter keeps critic reviews out, but does not solve this.
 
 \subsection{Plot and Setting}
-\textbf{Information Need:}
+\textbf{Information Need:} Find films set in an isolated and hostile environment.
 
-\textbf{Relevance Judgement:}
+\textbf{Relevance Judgement:} A film is relevant if it takes place in an isolated and hostile setting, such as space, the mountains or the wilderness.
 
-\textbf{Query:}
+\textbf{Query:} \emph{film set in an isolated and hostile environment}
 
-\textbf{Result Analysis:}
+\textbf{Result Analysis:} Here the improved requests do worse than analysis only (AP 0.331 against 0.384, P@10 0.40 against 0.70), although both beat the baseline in recall (13 and 14 of the 23 relevant films against 9). The plot summary, now searched, and the relaxed matching explain the loss: \emph{Bend It Like Beckham} and \emph{Ratatouille}, both in the top 10, match the generic words \emph{film} and \emph{set} through the plot summary or a review, and \emph{hostile} and \emph{environment} through a review, but not \emph{isolated}, which the minimum-match rule allows to be missing. Searching the plot summary is still reasonable for a need about the setting, but generic words need a lower weight.
 
 \subsection{Overall Evaluation}
+Over the five needs, MAP rises from 0.190 in the baseline to 0.288 with analysis only and 0.359 in the improved setup, P@10 goes from 0.50 to 0.46 and 0.54, and R@30 from 0.362 to 0.515 and 0.604. The configurations return 40, 61 and 68 of the 114 relevant films in their top 30. The improved setup is therefore the best overall, and the third configuration shows where the gain comes from. More than half of the gain in MAP comes from the index alone, which finds more relevant films but lower in the list: P@10 even falls on Q3 and Q4. The request parameters add the rest and are what moves P@10 up on Q1, Q2 and Q3, but they do not help on Q4 and they hurt on Q5, where the lenient matching of generic words lets in films that do not fit.
+
+The results have limits. There are only five needs, and a few films decide each value of P@10. The improved requests were designed for these needs (the audience-only filter of Q4, for instance), so their gain must be confirmed on other needs. Since the judged films come from the three runs, recall is relative to them. Within these limits, the evaluation shows that the word that carries a need must not be optional, that generic words such as \emph{film} and \emph{where} should not count as evidence, and that a need that compares perspectives, like Q1, needs more than matching words.
 
 \section{Conclusions and Future Work}
 
@@ -413,14 +557,6 @@ Based on the exploratory analysis and the structure of the documents, we identif
   \label{fig:words}
 \end{figure}
 
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=\columnwidth]{figs/audience_ratings.pdf}
-  \caption{Distribution of the 1--10 ratings given by audience reviewers.}
-  \Description{Bar chart of audience ratings from 1 to 10, with the highest peak at 10 and a second peak at 1.}
-  \label{fig:ratings}
-\end{figure}
-
 \begin{table*}
   \centering
   \caption{Data quality issues and their handling}
@@ -442,5 +578,21 @@ Based on the exploratory analysis and the structure of the documents, we identif
   \Description{Histogram and box plots of review lengths: critic quotes are around 20 words, audience reviews around 186 and critic full texts around 738.}
   \label{fig:lengths}
 \end{figure*}
+
+\begin{figure*}
+  \centering
+  \includegraphics[width=\textwidth]{figs/comparison.png}
+  \caption{Average precision (left) and precision at 10 (right) of the three configurations for each information need. The last group is the mean over the five needs (MAP for average precision).}
+  \Description{Two bar charts with three bars per information need, for the baseline, analysis only and improved configurations. The improved setup has the highest mean of both measures (MAP 0.359, P@10 0.54), but in precision at 10 the baseline is best on query 4 and analysis only on query 5.}
+  \label{fig:comparison}
+\end{figure*}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\columnwidth]{figs/audience_ratings.pdf}
+  \caption{Distribution of the 1--10 ratings given by audience reviewers.}
+  \Description{Bar chart of audience ratings from 1 to 10, with the highest peak at 10 and a second peak at 1.}
+  \label{fig:ratings}
+\end{figure}
 
 \end{document}
