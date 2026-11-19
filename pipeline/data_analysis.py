@@ -156,12 +156,12 @@ def critics_vs_audiences(films):
             ax.scatter(films.loc[mask, "tomatometer"], films.loc[mask, "audience_score"], s=7, color=color, edgecolors="white", linewidths=0.3, label=f"{label} ({int(mask.sum()):,})", zorder=2)
             log("films", label, int(mask.sum()))
         ax.annotate(f"{extreme['title']} ({extreme['tomatometer']:.0f} vs. {extreme['audience_score']:.0f})", (extreme["tomatometer"], extreme["audience_score"]),
-                    xytext=(1.5, 97.5), fontsize=6, color=INK2, va="top", arrowprops=dict(arrowstyle="-", color=MUTED, linewidth=0.5, shrinkA=0, shrinkB=2))
+                    xytext=(1.5, 97.5), fontsize=5, color=INK2, va="top", arrowprops=dict(arrowstyle="-", color=MUTED, linewidth=0.5, shrinkA=0, shrinkB=2))
         ax.set(xlim=(0, 100), ylim=(0, 100), xlabel="Tomatometer (critics, %)", ylabel="Audience score (%)")
         ax.set_xticks(range(0, 101, 20))
         ax.set_yticks(range(0, 101, 20))
         ax.set_aspect("equal")
-        ax.legend(loc="lower right", handletextpad=0.2, borderaxespad=0.2, markerscale=1.6)
+        ax.legend(loc="lower right", handletextpad=0.2, borderaxespad=0.2, markerscale=1.6, fontsize=5.5)
         save(fig, "critics_vs_audiences")
 
 

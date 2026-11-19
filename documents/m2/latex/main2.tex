@@ -147,11 +147,11 @@
 \setlength{\abovecaptionskip}{5pt}
 \setlength{\belowcaptionskip}{5pt}
 
-\title{Information Processing and Retrieval Project: PRrevIews, Searching Films by What Their Reviews Say -- Milestone 2}
+\title{PRrevIews: Searching Films by What Their Reviews Say}
 
 \author{João Belchior}
 \affiliation{%
-  \institution{FEUP}
+  \institution{Faculty of Engineering, University of Porto}
   \city{Porto}
   \country{Portugal}
 }
@@ -159,7 +159,7 @@
 
 \author{Catarina Guimarães}
 \affiliation{%
-  \institution{FEUP}
+  \institution{Faculty of Engineering, University of Porto}
   \city{Porto}
   \country{Portugal}
 }
@@ -167,7 +167,7 @@
 
 \author{Sara García}
 \affiliation{%
-  \institution{FEUP}
+  \institution{Faculty of Engineering, University of Porto}
   \city{Porto}
   \country{Portugal}
 }
@@ -175,7 +175,7 @@
 
 \author{Tiago Yin}
 \affiliation{%
-  \institution{FEUP}
+  \institution{Faculty of Engineering, University of Porto}
   \city{Porto}
   \country{Portugal}
 }
@@ -184,36 +184,30 @@
 \begin{document}
 
 \begin{abstract}
-  Film reviews describe what a film is like in a way that metadata and star ratings cannot. PRrevIews is a search system that finds films through the content of their reviews and contrasts two perspectives: general audiences and professional critics. We combine audience reviews from the IMDb Spoiler Dataset with critic reviews from Rotten Tomatoes, linked through Wikidata, and enrich them with film metadata, Wikipedia extracts and the full text of 56,838 critic reviews recovered from the critics’ own websites, 56,637 of them in the collection. The collection is indexed with Apache Solr in a baseline and an improved setup, evaluated on five information needs with manually judged films: the improved setup raises the mean average precision from 0.190 to 0.359, but generic words still cause false matches, and text alone cannot identify audience--critic disagreement.
+  Ratings say whether viewers liked a film but not why, and reviews do. PRrevIews is a search system that finds films through what their reviews say and keeps two groups of reviewers apart: general audiences and professional critics. We link IMDb audience reviews to Rotten Tomatoes critic reviews through Wikidata, add film metadata and Wikipedia extracts, and recover the full text of 56,838 critic reviews from the critics' own websites (56,637 of them are in the collection). The collection has 438,629 reviews of 1,493 films. Audiences rate films 5.2 points higher than critics on average, 188 films at least 25 points higher against 34 the other way round, and the two groups use different words, so keeping them apart lets us search for things that ratings cannot express. We index the collection with Apache Solr in a baseline and an improved setup and evaluate both on five information needs with manually judged films. The improved setup raises the mean average precision from 0.190 to 0.359, but generic words still cause false matches, and text alone cannot identify audience--critic disagreement.
 \end{abstract}
 
 \keywords{Information Retrieval, Film Reviews, Critics and Audiences, Data Integration, Web Scraping, Wikidata, Wikipedia, Apache Solr, Retrieval Evaluation}
 
-\begin{CCSXML}
-  <ccs2012>
-  <concept>
-  <concept_id>10002951.10003227.10003233</concept_id>
-  <concept_desc>Information systems~Information retrieval</concept_desc>
-  <concept_significance>500</concept_significance>
-  </concept>
-  </ccs2012>
-\end{CCSXML}
-
-\ccsdesc[500]{Information systems~Information retrieval}
-
 \maketitle
 
 \section{Introduction}
-When choosing a film, we often look for what others have said about it, whether online or in person. Ratings indicate whether viewers liked a film, but reviews help explain why---for example, whether its atmosphere is sombre or cheerful, or how its cinematography compares with that of the director's other films. Reviews therefore contain rich information about films and offer multiple perspectives.
+A rating tells us whether viewers liked a film, but not why. Reviews do: they say that the atmosphere is sombre, that the pacing drags, or how the cinematography compares with the director's other films, and they come from two very different groups, general audiences and professional critics.
 
-PRrevIews is a search system designed to help users find films based on what reviewers say about them. Its key feature is the distinction between reviews written by professional critics and those written by general audiences. The collection is also enriched with film-level information, including plot summaries, descriptive metadata, and extracts from English Wikipedia articles. This information provides additional context for the reviews and supports more detailed searches beyond ratings and basic film metadata.
+PRrevIews is a search system that lets users find films through what reviewers say about them, and it keeps critic and audience reviews apart. The reviews are enriched with film details, plot summaries and extracts from English Wikipedia, which give them context and allow searches that ratings and basic metadata cannot answer.
 
-The first part of this report describes the data (Milestone 1). It is followed by the improvements to the pipeline (Section~\ref{sec:improvements}), the Solr setups (Section~\ref{sec:ir}), their evaluation (Section~\ref{sec:eval}) and the conclusions (Section~\ref{sec:conclusions}).
+This work makes the following main contributions:
+\begin{enumerate}[label=\alph*), leftmargin=*, nosep]
+  \item a reproducible pipeline that links IMDb, Rotten Tomatoes, Wikidata and Wikipedia and recovers the full text of 56,838 critic reviews from the critics' websites;
+  \item a collection of 438,629 reviews of 1,493 films that keeps audience and critic reviews apart and is characterized by perspective, length and vocabulary; and
+  \item two Solr retrieval setups, a baseline and an improved one, evaluated on five information needs with manually judged films.
+\end{enumerate}
+In short, audiences rate films higher than critics and write differently, the improved setup beats the baseline (mean average precision 0.359 against 0.190), and text alone cannot find the films where the two groups disagree. The report describes the data and the pipeline, the improvements made to it (Section~\ref{sec:improvements}), the Solr setups (Section~\ref{sec:ir}), their evaluation (Section~\ref{sec:eval}) and the conclusions (Section~\ref{sec:conclusions}).
 
-\section{Milestone 1: Dataset Review and Selection}
+\section{Dataset Review and Selection}
 The first step was to find data sources that provide rich, unstructured review text, structured data to describe and filter the films, and at least two sources that can be linked. We reviewed film-review datasets on Kaggle, IMDb's own data releases, Wikidata and Wikipedia, looking for full-text reviews that come with stable identifiers.
 
-We selected four sources (Table~\ref{tab:sources}). The \textbf{IMDb Spoiler Dataset}~\cite{misra2019} provides long audience reviews with the IMDb identifier of each film. The \textbf{Massive Rotten Tomatoes Movies \& Reviews} dataset~\cite{andrezaza2023} (``Clapper'') provides critic reviews and film metadata, but uses Rotten Tomatoes identifiers. \textbf{Wikidata}~\cite{vrandecic2014, wdqs} bridges the two through its IMDb ID and Rotten Tomatoes ID properties, and also names the English Wikipedia article about each film. \textbf{English Wikipedia}~\cite{wikipedia} provides that article, a long encyclopedic description of the film, downloaded through the MediaWiki API~\cite{mediawikiapi}. The IMDb Spoiler Dataset is the anchor of the collection: its 1,572 films define which films are included. It has no title field, so titles come from Rotten Tomatoes.
+Table~\ref{tab:sources} lists the four sources we selected. The \textbf{IMDb Spoiler Dataset}~\cite{misra2019} provides long audience reviews with the IMDb identifier of each film. The \textbf{Massive Rotten Tomatoes Movies \& Reviews} dataset~\cite{andrezaza2023} (``Clapper'') provides critic reviews and film metadata, but uses Rotten Tomatoes identifiers. \textbf{Wikidata}~\cite{vrandecic2014, wdqs} bridges the two through its IMDb ID and Rotten Tomatoes ID properties, and also names the English Wikipedia article about each film. \textbf{English Wikipedia}~\cite{wikipedia} provides that article, a long encyclopedic description of the film, downloaded through the MediaWiki API~\cite{mediawikiapi}. The IMDb Spoiler Dataset is the anchor of the collection: its 1,572 films define which films are included. It has no title field, so titles come from Rotten Tomatoes.
 
 \begin{table*}[t]
   \centering
@@ -237,7 +231,7 @@ Some alternatives were discarded. The Rotten Tomatoes dataset by Leone~\cite{leo
 \label{sec:subsets}
 The full sources hold about 1.9 million reviews, most of them about films outside our scope. The collection is restricted to the films of the IMDb Spoiler Dataset: of its 1,572 films, 1,515 link to a Rotten Tomatoes film through Wikidata (many in IMDb are not actually films but tv shows and some have no matching ID between them), 1,509 of these have a titled Rotten Tomatoes page, and \textbf{1,493} keep at least one critic review after cleaning. Wikipedia articles are downloaded for the 1,510 linked films; 1,492 of the final films have one.
 
-Even for these films, the collection would hold 757,712 reviews without limits. Popular films such as blockbusters would dominate, and the raw files need a large amount of memory, which would also slow down later tasks. We decided to cap the reviews \textbf{per film and per source} at 200 (Table~\ref{tab:cap}). Within a capped film, reviews are chosen in the pseudo-random order of a hash of their own identifier, which keeps the original mix of opinions and makes the choice for a film independent of the other films.
+Even for these films, the collection would hold 757,712 reviews without limits. Popular films such as blockbusters would dominate, and the raw files need a large amount of memory, which would also slow down later tasks. We decided to cap the reviews \textbf{per film and per source} at 200; Table~\ref{tab:cap} shows the size for different caps. Within a capped film, reviews are chosen in the pseudo-random order of a hash of their own identifier, which keeps the original mix of opinions and makes the choice for a film independent of the other films.
 
 \begin{table}[h]
   \centering
@@ -256,22 +250,15 @@ Even for these films, the collection would hold 757,712 reviews without limits. 
   \end{tabular}
 \end{table}
 
-Rotten Tomatoes only provides short quotes, median 21 words, against a median of 189 words for IMDb reviews. To give critics comparable text, we followed each review's link to the critic's website (Section~\ref{sec:scraping}). The full crawl recovered a third of the reviews with a link. The texts are unevenly spread: critic reviews of 2010s films have a much higher chance of having a full text than those of 2000s films, and some publications are almost entirely missing while others are nearly complete.
+Over all the reviews of the two sources, before the cap, Rotten Tomatoes only provides short quotes, with a median of 21 words, against a median of 189 words for IMDb audience reviews. To give critics comparable text, we followed each review's link to the critic's website (Section~\ref{sec:scraping}).
 
 \section{Data Authority and Quality Assessment}
 \textbf{Authority.} IMDb is the largest public film-review community, and the IMDb Spoiler Dataset was collected from it for research, in a single stable version; its reviews are self-selected and stop in 2018. Rotten Tomatoes only lists reviews from approved critics and publications, but Clapper is a third-party scrape, so its license is the uploader's own declaration. Wikidata is community-curated and openly licensed, but changes over time, so results depend on the query date. Wikipedia is written by its community under editorial policies (neutral point of view, verifiable sources); its articles change continuously, so the revision ID of each one is stored. The scraped full reviews are original, copyrighted articles: they are used only for research within the project and are not redistributed.
 
-\textbf{Quality.} We profiled every raw file with an inspection step that reports, for each column, the missing values, distinct values and most frequent values. The main issues are summarised below; the full list is in Table~\ref{tab:quality} (annex).
-\begin{itemize}[leftmargin=*]
-  \item \textbf{Duplicates and empty texts:} 12,394 duplicate and 69,225 empty Rotten Tomatoes reviews; 429 IMDb reviews repeat another review of the same film.
-  \item \textbf{Placeholders:} quotes such as ``Parental Content Review'' or ``Click to read review'' that are not reviews.
-  \item \textbf{Fake and misleading dates:} 48,083 reviews are dated \texttt{2000-01-01}, and critic dates record when a review was \textit{added} to Rotten Tomatoes (about 19\% are more than five years after the film's release).
-  \item \textbf{Inconsistent formats:} critic scores in 1,701 formats (\texttt{3/5}, \texttt{B+}\ldots), HTML codes such as \texttt{\&\#44;} in quotes, IMDb dates written in words and durations such as \texttt{1h 44min}.
-  \item \textbf{Spoilers and critic opinions in Wikipedia:} articles tell the plot, ending included, and many summarise the critics' reception, so they are kept only in the film documents.
-\end{itemize}
+\textbf{Quality.} We profiled every raw file with an inspection step that reports, for each column, the missing values, distinct values and most frequent values. Table~\ref{tab:quality} in the appendix lists the issues we found; the main ones follow. Rotten Tomatoes has 12,394 duplicate and 69,225 empty reviews, and 429 IMDb reviews repeat another review of the same film. Only exact duplicates are detected: Rotten Tomatoes rows identical in every field, and IMDb reviews with the same film and the same text, compared by a hash. Some quotes, such as ``Parental Content Review'' or ``Click to read review'', are placeholders that say nothing about the film. Dates are unreliable too: 48,083 reviews are dated \texttt{2000-01-01}, and critic dates record when a review was \textit{added} to Rotten Tomatoes, about 19\% of them more than five years after the film's release. The fake dates are set to unknown; the critic dates cannot be corrected, so they are kept and documented as the date added in Table~\ref{tab:fields}. Formats are inconsistent as well: critic scores come in 1,701 formats (\texttt{3/5}, \texttt{B+}\ldots), quotes contain HTML codes such as \texttt{\&\#44;}, and IMDb dates are written in words and durations as \texttt{1h 44min}. Finally, Wikipedia articles tell the plot, ending included, and many summarise the critics' reception, so they are kept only in the film documents.
 
 \section{Data Processing Pipeline}
-The whole collection and preparation process was designed as a \textbf{reproducible and modular pipeline} (Figure~\ref{fig:pipeline}).  It is implemented in \texttt{Python} with the \texttt{pandas}~\cite{mckinney2010} and \texttt{trafilatura}~\cite{barbaresi2021} libraries, and a \texttt{makefile} automates every step. The stages run in a straight line, each one a \texttt{make} target with its own module and output folder. The Kaggle downloads need no credentials and happen only once, and the Wikidata and Wikipedia inputs are copied from a snapshot kept in the repository. Failed or cut-off downloads are deleted instead of being mistaken for finished files. All Python packages are pinned to the versions we ran.
+The whole collection and preparation process was designed as a \textbf{reproducible and modular pipeline}, shown in Figure~\ref{fig:pipeline}. It is implemented in \texttt{Python} with the \texttt{pandas}~\cite{mckinney2010} and \texttt{trafilatura}~\cite{barbaresi2021} libraries, and a \texttt{makefile} automates every step. The stages run in a straight line, each one a \texttt{make} target with its own module and output folder. The Kaggle downloads need no credentials and happen only once, and the Wikidata and Wikipedia inputs are copied from a snapshot kept in the repository. Failed or cut-off downloads are deleted instead of being mistaken for finished files. All Python packages are pinned to the versions we ran.
 
 \begin{figure}[t]
   \centering
@@ -282,47 +269,54 @@ The whole collection and preparation process was designed as a \textbf{reproduci
 \end{figure}
 
 \subsection{Collection}
-Collection is done by the \texttt{makefile} and one small module: the Kaggle datasets are downloaded with \texttt{curl} from Kaggle's public endpoint, pinned to their versions, and unzipped into \texttt{data/raw}. The links come from a SPARQL query to the Wikidata Query Service, which keeps items with an IMDb title ID and a Rotten Tomatoes movie ID. The query reads every Rotten Tomatoes ID, not only the current one, because Clapper still uses some IDs that Wikidata now marks as outdated. It takes 8--16 seconds; asking for the films' titles or their Wikipedia articles in the same query pushed it past Wikidata's 60-second limit, so the Wikipedia titles are fetched separately from the Wikidata API by \texttt{data_wikipedia_titles.py}. These queries are run only by \texttt{make refresh}, which replaces the snapshot; \texttt{make} copies its results.
+Collection is done by the \texttt{makefile} and one small module: the Kaggle datasets are downloaded with \texttt{curl} from Kaggle's public endpoint, pinned to their versions, and unzipped into \texttt{data/raw}. The links come from a SPARQL (SPARQL Protocol and RDF Query Language) query to the Wikidata Query Service, which keeps items with an IMDb title ID and a Rotten Tomatoes movie ID. The query reads every Rotten Tomatoes ID, not only the current one, because Clapper still uses some IDs that Wikidata now marks as outdated. It takes 8--16 seconds; asking for the films' titles or their Wikipedia articles in the same query pushed it past Wikidata's 60-second limit, so the Wikipedia titles are fetched separately from the Wikidata API.\footnote{\texttt{data_wikipedia_titles.py}} These queries are run only by \texttt{make refresh}, which replaces the snapshot; \texttt{make} copies its results.
 
 \subsection{Linking}
-Linking (\texttt{data_link.py}) runs \textbf{before} cleaning because identifiers must be fixed before films can be matched, and restricting the data to our films first means every later stage processes only the subset of reviews of our films instead of the whole thing. The stage removes the stray \texttt{/} from two IMDb IDs and the \texttt{m/} prefix from Rotten Tomatoes IDs, keeps a link only when the IMDb film is one of ours and its Rotten Tomatoes page exists in Clapper with a title, attaches the IMDb ID to the matching critic reviews and film rows, and adds each film's Wikipedia title. The links are one-to-one and the IMDb review identifiers match the film identifiers exactly.
+Linking\footnote{\texttt{data_link.py}} runs \textbf{before} cleaning because identifiers must be fixed before films can be matched, and restricting the data to our films first means every later stage processes only the subset of reviews of our films instead of the whole thing. The stage applies the following steps:
+\begin{enumerate}[leftmargin=*, nosep]
+  \item it removes the stray \texttt{/} from two IMDb IDs and the \texttt{m/} prefix from Rotten Tomatoes IDs;
+  \item it keeps a link only when the IMDb film is one of ours and its Rotten Tomatoes page exists in Clapper with a title;
+  \item it attaches the IMDb ID to the matching critic reviews and film rows; and
+  \item it adds each film's Wikipedia title.
+\end{enumerate}
+The links are one-to-one and the IMDb review identifiers match the film identifiers exactly.
 
 \subsection{Wikipedia Articles}
-The Wikipedia module (\texttt{data_wikipedia.py}) downloads the English Wikipedia article of every linked film through the MediaWiki API, as plain text, with its address, page ID and revision ID, following redirects to renamed articles. Since an article tells the plot, ending included, and summarises the critics, it is stored only in the film documents, with its section headings kept so that sections can be left out at indexing time. Like the links, the articles are kept in the snapshot.
+The Wikipedia module\footnote{\texttt{data_wikipedia.py}} downloads the English Wikipedia article of every linked film through the MediaWiki API, as plain text, with its address, page ID and revision ID, following redirects to renamed articles. Since an article tells the plot, ending included, and summarises the critics, it is stored only in the film documents, with its section headings kept so that the sections that tell the ending or summarise the critics can be left out when indexing, to avoid spoilers. Like the links, the articles are kept in the snapshot.
 
 \subsection{Full-Text Scraping}
 \label{sec:scraping}
-The scraper (\texttt{data_scrape.py}) reads the linked critic reviews and follows each review's link to the critic's website. It waits at least 2 seconds between requests to the same site, skips sites asking for more than 60 seconds. Each of its 32 workers crawls a whole site, so a slow site only occupies its own worker, and the article text is extracted with \texttt{trafilatura}. A page counts as a full review only if it has at least 150 words of article and contains 6 consecutive words of the Rotten Tomatoes quote, which rejects homepages and redirects. The crawl ran for about 10 hours and recovered \textbf{56,838 full reviews} (Table~\ref{tab:crawl}, annex), 56,637 of them in the final collection.
+The scraper\footnote{\texttt{data_scrape.py}} reads the linked critic reviews and follows each review's link to the critic's website. It waits at least 2 seconds between requests to the same site, skips sites asking for more than 60 seconds. Each of its 32 workers crawls a whole site, so a slow site only occupies its own worker, and the article text is extracted with \texttt{trafilatura}. A page counts as a full review only if it has at least 150 words of article and contains 6 consecutive words of the Rotten Tomatoes quote, which rejects homepages and redirects. Six words are a compromise: few enough to survive small differences between the quote and the article, since case and punctuation are ignored, but enough to make a chance match on an unrelated page unlikely. A quote shorter than six words must appear whole. The crawl ran for about 10 hours and recovered \textbf{56,838 full reviews}, a third of the reviews with a link; 56,637 of them are in the final collection. Table~\ref{tab:crawl} in the appendix gives the outcome of every request. The texts are unevenly spread: critic reviews of 2010s films have a much higher chance of having a full text than those of 2000s films, and some publications are almost entirely missing while others are nearly complete.
 
 \subsection{Cleaning}
-The cleaning module (\texttt{data_clean.py}) decodes HTML codes, removes duplicates, empty texts and placeholders, removes the ``[Full review in Spanish]'' tags of translated quotes and detects the \texttt{language} of every review, sets fake dates to unknown, converts fractions and letter grades into a 0--1 \texttt{score}, converts IMDb dates to \texttt{YYYY-MM-DD} and durations to minutes, and splits genres, directors and writers into lists. Scraped pages are attached as full texts only if their quote check passes, also after decoding HTML codes, with leftover layout borders removed.
+The cleaning module\footnote{\texttt{data_clean.py}} decodes HTML codes, removes duplicates, empty texts and placeholders, removes the ``[Full review in Spanish]'' tags of translated quotes and detects the \texttt{language} of every review, sets fake dates to unknown, converts fractions and letter grades into a 0--1 \texttt{score}, converts IMDb dates to \texttt{YYYY-MM-DD} and durations to minutes, and splits genres, directors and writers into lists. Scraped pages are attached as full texts only if their quote check passes, also after decoding HTML codes, with leftover layout borders removed.
 
 \subsection{Sampling}
-The sampling module (\texttt{data_sample.py}) applies the selection of Section~\ref{sec:subsets}: it keeps the 1,493 films with both perspectives and at most 200 reviews per film and source, preserving each film's mix of opinions and taking critic reviews with a full text first.
+The sampling module\footnote{\texttt{data_sample.py}} applies the selection of Section~\ref{sec:subsets}: it keeps the 1,493 films with both perspectives and at most 200 reviews per film and source, preserving each film's mix of opinions and taking critic reviews with a full text first.
 
 \subsection{Document Building}
-The merge module (\texttt{data_merge.py}) renames every field, chooses each critic review's text (the full review when there is one, otherwise the quote), copies the main film details into each review, and writes \texttt{reviews.jsonl} (438,629 documents) and \texttt{films.jsonl} (1,493 documents, with their Wikipedia articles), the final product of the pipeline.
+The merge module\footnote{\texttt{data_merge.py}} renames every field, chooses each critic review's text (the full review when there is one, otherwise the quote), copies the main film details into each review, and writes the review documents\footnote{\texttt{reviews.jsonl}} (438,629) and the film documents\footnote{\texttt{films.jsonl}} (1,493, with their Wikipedia articles), the final product of the pipeline.
 
 \section{Conceptual Domain Model}
-Figure~\ref{fig:uml} shows the conceptual model of the collection. Its central entity is the \textbf{review}, an abstract class that is always about one \textbf{movie} and written by one \textbf{reviewer}. Table~\ref{tab:entities} (annex) gives the source and content of each entity.
+Figure~\ref{fig:uml} shows the conceptual model of the collection. Its central entity is the \textbf{review}, an abstract class that is always about one \textbf{movie} and written by one \textbf{reviewer}. Table~\ref{tab:entities} in the appendix gives the source and content of each entity.
 
 \begin{figure}[!htb]
   \centering
   \includegraphics[width=\columnwidth]{figs/domain_model_small.pdf}
   \caption{UML class diagram of the PRrevIews data domain.}
-  \Description{UML class diagram}
+  \Description{UML class diagram of the movie, review, reviewer and plot description classes, with their attributes and types.}
   \label{fig:uml}
 \end{figure}
 
 \section{Exploratory Analysis and Collection Characterization}
 \label{sec:eda}
-The final collection holds 1,493 films and 438,629 review documents, with 121.8 million words of review text. The films were released between 1921 and 2018 (median 2003), most of them in the 1990s--2010s, and the most common genres are Drama (754), Comedy (504) and Action (420). The figures below are produced by the last stage of the pipeline (\texttt{data_analysis.py}).
+The final collection holds 1,493 films and 438,629 review documents, with 121.8 million words of review text. The films were released between 1921 and 2018 (median 2003), most of them in the 1990s--2010s, and the most common genres are Drama (754), Comedy (504) and Action (420). The figures below are produced by the last stage of the pipeline.\footnote{\texttt{data_analysis.py}}
 
-\textbf{Critics versus audiences.} Comparing each film's Tomatometer with its audience score (Figure~\ref{fig:gap}), audiences rate films 5.2 points higher on average, and large disagreements are mostly one-sided: audiences rate \textbf{188 films at least 25 points higher} than critics, while critics do so for only 34. The largest gaps are \textit{Grandma's Boy} (Tomatometer 15, audience 85), \textit{Drop Dead Fred} (11 vs.\ 77) and \textit{The Boondock Saints} (27 vs.\ 91), which are exactly the films of our first information need.
+Figure~\ref{fig:gap} compares each film's Tomatometer with its audience score. Audiences rate films 5.2 points higher on average, and large disagreements are mostly one-sided: audiences rate \textbf{188 films at least 25 points higher} than critics, while critics do so for only 34. The largest gaps are \textit{Grandma's Boy} (Tomatometer 15, audience 85), \textit{Drop Dead Fred} (11 vs.\ 77) and \textit{The Boondock Saints} (27 vs.\ 91), which are exactly the films of our first information need.
 
-\textbf{Review text.} Critic full texts (median 738 words) are about four times longer than audience reviews (186), while the quotes are very short (20), so retrieval will need length normalization~\cite{manning2008}; the 590 critic texts over 5,000 words are mostly pages covering several films (Figure~\ref{fig:lengths}, annex). The two perspectives also use different words (Figure~\ref{fig:words}, annex): critic quotes favour genre and craft terms such as \textit{thriller}, \textit{filmmaking} and \textit{cinematic}, while audiences describe their own viewing with words such as \textit{movie}, \textit{watch}, \textit{think} and \textit{acting}.
+The two perspectives also differ in their text. Critic full texts (median 738 words) are about four times longer than audience reviews (186) and the quotes are very short (20), so retrieval will need length normalization~\cite{manning2008}. The 590 critic texts over 5,000 words are mostly pages covering several films, as Figure~\ref{fig:lengths} in the appendix shows. Their vocabulary differs as well, as Figure~\ref{fig:words} shows: critic quotes favour genre and craft terms such as \textit{thriller}, \textit{filmmaking} and \textit{cinematic}, while audiences describe their own viewing with words such as \textit{movie}, \textit{watch}, \textit{think} and \textit{acting}.
 
-\textbf{Opinions and film text.} Audience ratings are polarized, with peaks at 10 and at 1 (mean 7.0/10; Figure~\ref{fig:ratings}, annex), and 69.1\% of critic reviews are fresh (Table~\ref{tab:perspectives}, annex). The film documents add 5.3 million words of Wikipedia text (median 2,798 words per article).
+Audience ratings are polarized, with peaks at 10 and at 1 (mean 7.0/10), as Figure~\ref{fig:ratings} shows, and 69.1\% of critic reviews are fresh, as Table~\ref{tab:perspectives} summarizes. The film documents add 5.3 million words of Wikipedia text (median 2,798 words per article).
 
 \begin{figure}[h]
   \centering
@@ -332,53 +326,77 @@ The final collection holds 1,493 films and 438,629 review documents, with 121.8 
   \label{fig:gap}
 \end{figure}
 
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figs/distinctive_words.pdf}
+  \caption{Words most typical of critic quotes and of audience reviews (weighted log-odds z-score, critic quotes against a sample of audience reviews).}
+  \Description{Two bar charts: critic quotes favour genre and craft words such as thriller, filmmaking and cinematic; audience reviews favour personal viewing words such as movie, think, watch and acting.}
+  \label{fig:words}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figs/audience_ratings.pdf}
+  \caption{Distribution of the 1--10 ratings given by audience reviewers.}
+  \Description{Bar chart of audience ratings from 1 to 10, with the highest peak at 10 and a second peak at 1.}
+  \label{fig:ratings}
+\end{figure}
+
+\begin{table}[t]
+  \centering
+  \caption{Audience and critic reviews}
+  \label{tab:perspectives}
+  \includegraphics[width=\columnwidth]{figs/table_perspectives.pdf}
+\end{table}
+
 \section{Definition and Characterization of Documents in the Final Collection}
-Each document is \textbf{one review}, critic or audience, carrying a copy of its film's main details, so that it can be searched, filtered and shown on its own; a separate file holds one document per film, including its Wikipedia article, which is not copied into the reviews. Every document has the following fields (Table~\ref{tab:fields}, annex). We validated every document: all IDs are unique, no text is empty, scores and dates are well formed, every film has a title and both perspectives, and the film details in each review match the film file.
+Each document is \textbf{one review}, critic or audience, carrying a copy of its film's main details, so that it can be searched, filtered and shown on its own; a separate file holds one document per film, including its Wikipedia article, which is not copied into the reviews. Table~\ref{tab:fields} lists the fields of every document. We validated every document: all IDs are unique, no text is empty, scores and dates are well formed, every film has a title and both perspectives, and the film details in each review match the film file.
+
+\begin{table*}[t]
+  \centering
+  \caption{Fields of a review document}
+  \label{tab:fields}
+  \includegraphics[width=0.98\textwidth]{figs/table_fields.pdf}
+\end{table*}
 
 \section{Potential Research Tasks}
 \label{sec:needs}
-Based on the exploratory analysis and the structure of the documents, we identify the following information needs. These tasks focus on information expressed in review text rather than on simple title or rating searches.
+Based on the exploratory analysis and the structure of the documents, we identify the following information needs. They focus on information expressed in review text rather than on simple title or rating searches. Each one has a relevance criterion that tells which films answer it, and Section~\ref{sec:eval} reports how the setups perform on them. Every need is searched with a sentence, as a user would type it, because the matching rules of the improved setup (Section~\ref{sec:retrieval}) already weigh the words of a sentence together; the baseline receives the same sentence.
 
 \begin{enumerate}[leftmargin=*]
-  \item \textbf{Audience--critic disagreement:} Find films that audiences defended despite negative critical reviews.
+  \item \textbf{Audience--critic disagreement:} Find films that audiences enjoyed even though professional critics gave them negative reviews.
 
-    Example query: \emph{audiences liked the film although critics disliked it}.
+    Example query: \emph{audiences liked the film although critics disliked it}. Relevant if the reviews show that audiences enjoyed the film although critics disliked it.
 
-  \item \textbf{Themes and atmosphere:} Find films whose reviews describe themes such as grief, isolation, or emotional recovery.
+  \item \textbf{Themes and atmosphere:} Find films whose reviews discuss coping with grief and the loss of a loved one.
 
-    Example query: \emph{films about grief and loneliness with a hopeful ending}.
+    Example query: \emph{films about coping with grief and the loss of a loved one}. Relevant if the story, or what its reviews say about it, is about coping with grief and the loss of a loved one.
 
-  \item \textbf{Strengths and weaknesses:} Find films praised for their acting or cinematography but criticized for their pacing or plot.
+  \item \textbf{Strengths and weaknesses:} Find films praised for their acting but criticized for slow pacing.
 
-    Example query: \emph{great acting but slow pacing}.
+    Example query: \emph{great acting but slow pacing}. Relevant if the reviews praise the acting and also complain that the pace is slow.
 
-  \item \textbf{Perspective comparison:} Find films where critics and audiences have different opinions about the story, visuals, or performances.
+  \item \textbf{Audience perspective:} Find films whose audience reviews describe the story as confusing.
 
-    Example query: \emph{critics praised the visuals but audiences found the story confusing}.
+    Example query: \emph{films where the audience found the story confusing}. Relevant if the audience reviews describe the story or the plot as confusing.
 
-  \item \textbf{Plot and setting:} Find films described through their plot or setting, even when the query does not mention a specific title or genre.
+  \item \textbf{Plot and setting:} Find films set in an isolated and hostile environment, even when the query does not mention a specific title or genre.
 
-    Example query: \emph{film set in an isolated and hostile environment}.
+    Example query: \emph{film set in an isolated and hostile environment}. Relevant if the film takes place in an isolated and hostile setting, such as space, the mountains or the wilderness.
 \end{enumerate}
 
-\section{Milestone 1 Improvements}
+\section{Pipeline Improvements}
 \label{sec:improvements}
-After the first milestone we made the pipeline reproducible across machines and independent of the other films, which changed three things:
-
-\begin{itemize}[leftmargin=*]
-  \item \textbf{Frozen live inputs.} The Wikidata links and the Wikipedia titles and articles are no longer downloaded by \texttt{make}. They are copied from a \texttt{snapshot} folder kept in the repository, so every machine builds the same documents.
-  \item \textbf{Stable sampling.} The sampler used to shuffle all reviews with a fixed seed, so adding one film changed the choice for about 51,000 reviews. It now ranks each review by a hash of its own identifier, so the choice for a film depends only on its own reviews. As a result, 116,616 reviews of the first collection were replaced by others.
-  \item \textbf{Language field.} The \texttt{translated} flag was replaced by a \texttt{language} field, detected by comparing the most common words of each language. 1,188 reviews (0.27\%) are not in English, nearly all critic quotes from a few sites, and the improved queries leave them out (Section~\ref{sec:retrieval}).
-\end{itemize}
+After its first version we made the pipeline reproducible across machines and independent of the other films. The Wikidata links and the Wikipedia titles and articles are no longer downloaded by \texttt{make}; they are copied from a \texttt{snapshot} folder kept in the repository, so every machine builds the same documents. The sampler used to shuffle all reviews with a fixed seed, so adding one film changed the choice for about 51,000 reviews. It now ranks each review by a hash of its own identifier, so the choice for a film depends only on its own reviews, and as a result 116,616 reviews of the first collection were replaced by others. Finally, the \texttt{translated} flag was replaced by a \texttt{language} field, detected by comparing the most common words of each language: 1,188 reviews (0.27\%) are not in English, nearly all critic quotes from a few sites, and the improved queries leave them out (Section~\ref{sec:retrieval}).
 
 \section{Information Retrieval}
 \label{sec:ir}
-We index and search the collection with Apache Solr~\cite{solr} 10.1.0, running in a Docker container. As in the data pipeline, a \texttt{makefile} automates the process: one command starts the container, loads the schema and posts \texttt{reviews.jsonl}, and a second one builds the improved index. The two retrieval setups, baseline and improved, are two Solr cores filled from the same file. They differ in how the text is analyzed (Section~\ref{sec:indexing}) and in the parameters of the queries (Section~\ref{sec:retrieval}).
+We index and search the collection with Apache Solr~\cite{solr} 10.1.0, running in a Docker container. As in the data pipeline, a \texttt{makefile} automates the process: one command starts the container, loads the schema and posts the review documents,\footnote{\texttt{reviews.jsonl}} and a second one builds the improved index. The two retrieval setups, baseline and improved, are two Solr cores filled from the same file. They differ in how the text is analyzed (Section~\ref{sec:indexing}) and in the parameters of the queries (Section~\ref{sec:retrieval}).
 
 \subsection{Document Characterization}
-The documents to index are the 438,629 review documents of the final collection (259,339 from audiences and 179,290 from critics) about 1,493 films. We chose the \textbf{review}, and not the film, as the unit of indexing. A film document would merge audience and critic reviews into one text, while a review document keeps its text, rating and perspective together, so a single index can be searched, filtered and compared by perspective, the central feature of PRrevIews. Since users look for films, the results are grouped by film at query time (Section~\ref{sec:retrieval}).
+The documents to index are the 438,629 review documents of the final collection (259,339 from audiences and 179,290 from critics) about 1,493 films. The unit of indexing is the \textbf{review}. A film document would merge audience and critic reviews into one text, while a review document keeps its text, rating and perspective together, so a single index can be searched, filtered and compared by perspective, the central feature of PRrevIews. Since users look for films, the results are grouped by film at query time (Section~\ref{sec:retrieval}).
 
-Table~\ref{tab:schema} shows how the fields are indexed. The \textbf{free-text fields} are the review \texttt{text} (the full review or, when it was not recovered, the critic's quote), the audience review title (\texttt{summary}), the critic's \texttt{quote}, and the film title and plot summary copied into each review. The plot summary is searchable but not stored, since it would repeat the same text in every review of a film. \textbf{Categorical fields} (perspective, text kind, verdict, language, genres, publication, author and the film identifiers) are kept as exact values to filter, facet and group, and \textbf{numeric fields and the date} have native types to sort and filter by range and, in the next milestone, to use in scoring functions. The link to the full review and the original score are only stored, for display. The film documents, with their Wikipedia articles, are not indexed in this milestone.
+Table~\ref{tab:schema} shows how the fields are indexed. The \textbf{free-text fields} are the review \texttt{text} (the full review or, when it was not recovered, the critic's quote), the audience review title (\texttt{summary}), the critic's \texttt{quote}, and the film title and plot summary copied into each review. The plot summary is searchable but not stored, since it would repeat the same text in every review of a film. \textbf{Categorical fields} (perspective, text kind, verdict, language, genres, publication, author and the film identifiers) are kept as exact values to filter, facet and group, and \textbf{numeric fields and the date} have native types to sort and filter by range and, in future work, to use in scoring functions. The link to the full review and the original score are only stored, for display. The film documents, with their Wikipedia articles, are not indexed in this work.
 
 \begin{table*}[t]
   \centering
@@ -403,44 +421,21 @@ Table~\ref{tab:schema} shows how the fields are indexed. The \textbf{free-text f
 
 \subsection{Indexing Process}
 \label{sec:indexing}
-Solr builds an inverted index for each text field~\cite{manning2008}. The analyzer of a field type, a tokenizer followed by token filters~\cite{solrfilters}, decides which terms are stored and how a query term is matched against them. The two indexes differ only in these analyzers (Table~\ref{tab:schema}).
+Solr builds an inverted index for each text field~\cite{manning2008}. The analyzer of a field type, a tokenizer followed by token filters~\cite{solrfilters}, decides which terms are stored and how a query term is matched against them. The two indexes differ only in these analyzers, as Table~\ref{tab:schema} shows.
 
 The \textbf{baseline} (type \texttt{largeText}, core \texttt{reviews}) keeps the text close to what was written. Documents and queries go through the same chain: \texttt{StandardTokenizer}, which splits the text into words; \texttt{ASCIIFoldingFilter} with \texttt{preserveOriginal}, which also indexes the unaccented form of accented words, so that \emph{cliché} and \emph{cliche} match each other; and \texttt{LowerCaseFilter}. There is no stemming and no stop word removal, so a query term only matches the same word.
 
 The \textbf{improved} index (type \texttt{review_text_en}, core \texttt{reviews_improved}) normalizes the English text further, again with one chain for documents and queries. \texttt{English\-Possessive\-Filter} removes \emph{'s}, so \emph{film's} becomes \emph{film}. After lower-casing and accent folding, a \textbf{stop word filter} removes 51 English function words (\emph{the}, \emph{it}, \emph{with}, \ldots) and the \textbf{Porter stemmer}~\cite{porter1980} reduces each word to a stem, so that \emph{critic} and \emph{critics}, or \emph{like}, \emph{liked} and \emph{likes}, become the same term. The stop list deliberately keeps negations and contrasts (\emph{no}, \emph{not}, \emph{never}, \emph{but}, \emph{although}, \emph{despite}, \emph{however}), because the information needs depend on them, as in ``great acting \emph{but} slow pacing''. Film titles use a lighter chain (\texttt{title_text}: lower-casing and accent folding only), because stop words and stems would damage titles such as \emph{It} or \emph{Her}.
 
-Every field is declared explicitly through the Schema API instead of being guessed by Solr: guessed fields are multi-valued, which prevents grouping the results by film and using numbers in scoring functions, and the film identifier would be split into tokens. Both cores are filled with the same file, in a single request to Solr's JSON update handler, with the review identifier as unique key.
+Every field is declared through the Schema API. If Solr guessed them, the fields would be multi-valued, which prevents grouping the results by film and using numbers in scoring functions, and the film identifier would be split into tokens. Both cores are filled with the same file, in a single request to Solr's JSON update handler, with the review identifier as unique key.
 
 \subsection{Retrieval Process and Setup}
 \label{sec:retrieval}
-Each information need is a JSON request to Solr's \texttt{select} handler (Table~\ref{tab:params}). The query is written as a sentence, as a user would type it, and not as hand-picked keywords. The Extended DisMax parser~\cite{solredismax} accepts such sentences without any query syntax and searches several fields at once, scoring each query term with the field where it fits best. The ranking is done by BM25, the default similarity of Solr ($k_1=1.2$, $b=0.75$)~\cite{manning2008}, whose length normalization answers the need identified in Section~\ref{sec:eda}.
+Each information need is a JSON request to Solr's \texttt{select} handler, with the parameters of Table~\ref{tab:params} in the appendix. The query is a plain sentence, as a user would type it, with no hand-picked keywords. The Extended DisMax parser~\cite{solredismax} accepts such sentences without any query syntax and searches several fields at once, scoring each query term with the field where it fits best. The ranking is done by BM25, the default similarity of Solr ($k_1=1.2$, $b=0.75$)~\cite{manning2008}, whose length normalization answers the need identified in Section~\ref{sec:eda}.
 
 The \textbf{baseline} requests are the simplest ones: \texttt{qf} lists the three review text fields (\texttt{text}, \texttt{summary} and \texttt{quote}) with equal weights, and no minimum-match is set, so a review matches when it contains \emph{any} query term. The film title and plot summary are indexed but not searched.
 
-The \textbf{improved} requests add four things (Table~\ref{tab:params}). (1) \emph{Field weights}: the audience review title and the critic quote count twice as much as the review text, since they are short and often state the opinion, and the plot summary is searched too, to match needs about the story and its setting. (2) \emph{Phrase boosts} (\texttt{pf2} and \texttt{pf3}): a review scores higher when pairs or triples of adjacent query terms occur together, up to two positions apart. (3) \emph{Minimum match} (\texttt{mm}): queries of up to two terms need all of them, and longer ones need all but a quarter of the terms, rounded down, or all but three if they have more than nine. (4) \emph{Filters}: only English reviews are searched, which leaves out 1,188 reviews in other languages, and the need about what the audience found (the fourth) is also restricted to audience reviews.
-
-\begin{table*}[t]
-  \centering
-  \caption{Query parameters of the baseline and the improved setup. In a field list, \texttt{field\textasciicircum n} gives the field the weight $n$.}
-  \label{tab:params}
-  \small
-  \begin{tabularx}{\textwidth}{lXX}
-    \toprule
-    \textbf{Parameter} & \textbf{Baseline} & \textbf{Improved} \\
-    \midrule
-    \texttt{q} & \multicolumn{2}{l}{the information need, as a sentence} \\
-    \texttt{defType} & \multicolumn{2}{l}{\texttt{edismax}} \\
-    \texttt{qf} & \texttt{text summary quote} & \texttt{text summary\textasciicircum 2 quote\textasciicircum 2 film_plot_summary} \\
-    \texttt{pf2}, \texttt{pf3} & --- & \texttt{text\textasciicircum 2 summary\textasciicircum 4 quote\textasciicircum 4} \\
-    \texttt{ps2}, \texttt{ps3} & --- & \texttt{2} \\
-    \texttt{mm} & not set (any term) & \texttt{2<-25\% 9<-3} \\
-    \texttt{filter} & --- & \texttt{language:en}, and \texttt{perspective:audience} for the fourth need \\
-    \texttt{group}, \texttt{group.field}, \texttt{group.main} & \multicolumn{2}{l}{\texttt{true}, \texttt{film_imdb_id}, \texttt{true}} \\
-    \texttt{rows} & \multicolumn{2}{l}{30} \\
-    \texttt{fl} & \multicolumn{2}{l}{film ID, title, year, ratings, perspective, relevance score} \\
-    \bottomrule
-  \end{tabularx}
-\end{table*}
+The \textbf{improved} requests add four things, listed in Table~\ref{tab:params}. (1) \emph{Field weights}: the audience review title and the critic quote count twice as much as the review text, since they are short and often state the opinion, and the plot summary is searched too, to match needs about the story and its setting. (2) \emph{Phrase boosts} (\texttt{pf2} and \texttt{pf3}): a review scores higher when pairs or triples of adjacent query terms occur together, up to two positions apart. (3) \emph{Minimum match} (\texttt{mm}): queries of up to two terms need all of them, and longer ones need all but a quarter of the terms, rounded down, or all but three if they have more than nine. (4) \emph{Filters}: only English reviews are searched, which leaves out 1,188 reviews in other languages, and the need about what the audience found (the fourth) is also restricted to audience reviews.
 
 In the baseline, function words take part in the matching too: for the first information need, \emph{the} and \emph{it} alone match 400,536 of the 438,629 reviews (91\%), and the full query matches 404,272. They add little to the BM25 score, because they occur in almost every review, but they make almost every review a candidate. The improved index removes them with its stop list, and the minimum-match rule requires most of the remaining terms.
 
@@ -450,11 +445,11 @@ We compare three configurations. The \emph{baseline} is the baseline index with 
 
 \section{Evaluation}
 \label{sec:eval}
-We evaluate the effectiveness of the system, its ability to find the right films, and not its efficiency. The five information needs (Q1--Q5) are run in three configurations (Section~\ref{sec:retrieval}): the baseline, the improved setup, and \emph{analysis only}, which runs the baseline requests on the improved index so that the effect of the index can be separated from that of the request parameters. Needs 2 and 4 are evaluated in a narrower form than in Section~\ref{sec:needs}: need 2 only asks about grief and the loss of a loved one, and need 4 only about the audience's view of the story, without the comparison with critics.
+We evaluate effectiveness, that is, how well the system finds the right films; speed is not measured. The five information needs (Q1--Q5) are run in three configurations (Section~\ref{sec:retrieval}): the baseline, the improved setup, and \emph{analysis only}, which runs the baseline requests on the improved index so that the effect of the index can be separated from that of the request parameters.
 
-\textbf{Relevance judgements.} Results are films, so relevance is judged per film, as relevant or not. For each need we first judged the 30 films returned by the baseline, and then the films in the top 30 of the other two configurations that were not judged yet, as in pooling. The four members of the group judged the films returned by the baseline and the new films of the pool. Each film was shown with its plot summary and its two best matching reviews, with the query words highlighted. A film that no configuration returns is never shown and counts as not relevant, so recall is relative to the judged films and not to all the relevant films of the collection, which are unknown. There are 114 relevant films (13, 20, 29, 29 and 23 for the five needs).
+\textbf{Relevance judgements.} Results are films, so relevance is judged per film, as relevant or not. For each need we first judged the 30 films returned by the baseline, and then the films in the top 30 of the other two configurations that were not judged yet, as in pooling. The four members of the group judged the films returned by the baseline and the new films of the pool. Each film was shown with its plot summary and its two best matching reviews, with the query words highlighted. A film that no configuration returns is never shown and counts as not relevant, so recall is relative to the judged films; the relevant films of the whole collection are unknown. There are 114 relevant films (13, 20, 29, 29 and 23 for the five needs).
 
-\textbf{Metrics.} The results are scored with \texttt{trec_eval}. We report Average Precision (AP), which divides by all the relevant films, so a relevant film that is not returned counts as zero, and its mean over the needs (MAP); precision at 10 (P@10), the share of relevant films on the first page of results; and recall at 30 (R@30), the share of the relevant films that are among the 30 returned. Table~\ref{tab:results} shows the values for every need, and Figure~\ref{fig:comparison} (annex) plots AP and P@10. Figure~\ref{fig:pr} shows the interpolated precision-recall curves of every need in the three configurations.
+\textbf{Metrics.} The results are scored with \texttt{trec_eval}. We report Average Precision (AP), which divides by all the relevant films, so a relevant film that is not returned counts as zero, and its mean over the needs (MAP); precision at 10 (P@10), the share of relevant films on the first page of results; and recall at 30 (R@30), the share of the relevant films that are among the 30 returned. Table~\ref{tab:results} shows the values for every need, and Figure~\ref{fig:comparison} in the appendix plots AP and P@10. Figure~\ref{fig:pr} shows the interpolated precision-recall curves of every need in the three configurations.
 
 \begin{table*}[t]
   \centering
@@ -483,7 +478,7 @@ We evaluate the effectiveness of the system, its ability to find the right films
   \includegraphics[width=\textwidth]{figs/precision_recall.pdf}
   \caption{Interpolated precision-recall curves of the five information needs (thin lines) and their mean (dashed) for the baseline, analysis only and improved configurations. Recall is relative to the judged relevant films.}
   \label{fig:pr}
-  \Description{Three panels, one for each configuration, each with five stepped precision-recall curves and a dashed mean curve. In the baseline the mean precision is zero from a recall of 0.5, in analysis only it is zero from 0.8, and in the improved setup it is still 0.41 at a recall of 0.5 and zero from 0.8.}
+  \Description{Three panels, one per configuration, each with five stepped precision-recall curves and a dashed mean curve.}
 \end{figure*}
 
 \subsection{Audience--Critic Disagreement}
@@ -493,7 +488,7 @@ We evaluate the effectiveness of the system, its ability to find the right films
 
 \textbf{Query:} \emph{audiences liked the film although critics disliked it}
 
-\textbf{Result Analysis:} This is the hardest need for a text index, because it compares two perspectives and not a topic. The baseline returns 5 of the 13 relevant films in its top 30 (AP 0.085, P@10 0.20) and analysis only returns 3 (AP 0.063), so a better index alone does not help. The improved requests return 8 and place 5 of them in the top 10 (AP 0.289, P@10 0.50). The relevant films are those whose audience reviews talk about the critics, such as the reviews of \emph{National Treasure} and \emph{The Lone Ranger}, which say that critics disliked the film. The phrase boosts reward these words when they appear together, once stemming makes \emph{dislike}, \emph{disliked} and \emph{dislikes} the same term, and the boosted review titles often state the opinion. There are still false positives: the first result, \emph{Green Lantern}, has a review arguing that the critics are wrong, but its audience score is only 45. Text alone cannot tell whether the audience really liked a film, which suggests combining it with the gap between the two scores.
+\textbf{Result Analysis:} This is the hardest need for a text index: it compares two perspectives, and there is no topic word to match. The baseline finds 5 of the 13 relevant films in its top 30 (AP 0.085) and analysis only finds 3 (AP 0.063), so a better index alone does not help. The improved requests find 8, with 5 of them in the top 10 (AP 0.289). The films that work are those whose audience reviews mention the critics, as in \emph{National Treasure} and \emph{The Lone Ranger}, where reviews say that critics disliked the film. Our guess is that stemming, which makes \emph{dislike}, \emph{disliked} and \emph{dislikes} one term, together with the phrase boosts favours reviews that put these words side by side, but we did not test this. The first result, \emph{Green Lantern}, shows the limit: one of its reviews argues that the critics are wrong, yet its audience score is only 45. Text cannot tell whether the audience really liked a film, so the gap between the two scores looks like a better signal.
 
 \subsection{Themes and Atmosphere}
 \textbf{Information Need:} Find films whose reviews discuss coping with grief and the loss of a loved one.
@@ -502,7 +497,7 @@ We evaluate the effectiveness of the system, its ability to find the right films
 
 \textbf{Query:} \emph{films about coping with grief and the loss of a loved one}
 
-\textbf{Result Analysis:} Both new configurations find 14 of the 20 relevant films in their top 30, against 9 for the baseline (AP 0.450 and 0.449 against 0.277). The field and phrase boosts add nothing here, so the gain comes from the index: the stemmer matches \emph{coping} with \emph{cope} and \emph{loved} with \emph{love}, and function words no longer count as matches. This need is a topic spread over the whole review, with no fixed phrase to reward. The improved setup still reaches the best P@10 (0.70).
+\textbf{Result Analysis:} Both new configurations find 14 of the 20 relevant films in their top 30, against 9 for the baseline, and AP goes from 0.277 to about 0.45 in both. Since the boosts change nothing, the gain seems to come from the index: stemming matches \emph{coping} with \emph{cope} and \emph{loved} with \emph{love}, and function words no longer count as matches. A theme like grief is spread over the whole review and has no fixed phrase for the boosts to reward, which may be why they do not help. The improved setup still has the best P@10 (0.70).
 
 \subsection{Strengths and Weaknesses}
 \textbf{Information Need:} Find films praised for their acting but criticized for slow pacing.
@@ -511,16 +506,16 @@ We evaluate the effectiveness of the system, its ability to find the right films
 
 \textbf{Query:} \emph{great acting but slow pacing}
 
-\textbf{Result Analysis:} This is where the improved setup works best: AP 0.172, 0.328 and 0.513, and P@10 0.60, 0.50 and 0.80 for the baseline, analysis only and improved, with 19 of the 29 relevant films in the top 30 against 9 for the baseline. The query has two linked parts, \emph{great acting} and \emph{slow pacing}, joined by \emph{but}, which the stop list keeps. The improved requests favour reviews whose title says it in one line, such as ``Great Scenery, Excellent Acting, But Slow, Very Slow.'' and ``Good movie but very slow paced'', and the phrase boosts reward words that occur together. Stemming makes \emph{pacing} and \emph{paced} the same term. The index alone gives less than half of the gain in AP (+0.156 of +0.341).
+\textbf{Result Analysis:} This is the need where the improved setup does best: AP rises from 0.172 to 0.513 and P@10 from 0.60 to 0.80, and 19 of the 29 relevant films are in the top 30, against 9 for the baseline. The query has two linked parts, \emph{great acting} and \emph{slow pacing}, joined by \emph{but}, a word the stop list keeps on purpose. The improved setup favours reviews whose title says both things in one line, such as ``Great Scenery, Excellent Acting, But Slow, Very Slow.'' or ``Good movie but very slow paced'', which is what the phrase boosts reward. Stemming also makes \emph{pacing} and \emph{paced} the same term, but the index alone gives less than half of the gain in AP (+0.156 of +0.341).
 
-\subsection{Perspective Comparison}
+\subsection{Audience Perspective}
 \textbf{Information Need:} Find films whose audience reviews describe the story as confusing.
 
 \textbf{Relevance Judgement:} A film is relevant if its audience reviews describe the story or the plot as confusing.
 
 \textbf{Query:} \emph{films where the audience found the story confusing}
 
-\textbf{Result Analysis:} The configurations disagree. P@10 is better in the baseline (0.50 against 0.30 in the other two), but the new configurations are better further down the list: AP 0.126 against 0.217 and 0.210, and 14 of the 29 relevant films in the top 30 against 8. Stemming finds reviews that say the story was \emph{confused} or \emph{confusing}, but the top of the improved list is noisy. Its first result, \emph{Hannibal}, matches through generic words (\emph{story}, \emph{audience}, \emph{found}, \emph{where}). The query has six terms after the stop list and the minimum-match rule needs all but one of them, so \emph{confusing}, the only word that carries the need, can be missing, and the phrase boosts reward common pairs such as \emph{audience found}. The audience-only filter keeps critic reviews out, but does not solve this.
+\textbf{Result Analysis:} The setups disagree here. The baseline has the better P@10 (0.50 against 0.30), but the new configurations do better further down the list: AP is 0.217 and 0.210 against 0.126, and 14 of the 29 relevant films are in their top 30, against 8. Stemming helps find reviews that say \emph{confused} or \emph{confusing}, but the top of the improved list is noisy. Its first result, \emph{Hannibal}, matches through generic words such as \emph{story}, \emph{audience}, \emph{found} and \emph{where}. After the stop list the query has six terms and the minimum-match rule lets one of them be missing, so \emph{confusing}, the word that carries the need, can be the one that is absent; common pairs such as \emph{audience found} also get a phrase boost. Restricting the search to audience reviews removes critic reviews but does not fix this.
 
 \subsection{Plot and Setting}
 \textbf{Information Need:} Find films set in an isolated and hostile environment.
@@ -529,26 +524,26 @@ We evaluate the effectiveness of the system, its ability to find the right films
 
 \textbf{Query:} \emph{film set in an isolated and hostile environment}
 
-\textbf{Result Analysis:} Here the improved requests do worse than analysis only (AP 0.331 against 0.384, P@10 0.40 against 0.70), although both beat the baseline in recall (13 and 14 of the 23 relevant films against 9). The plot summary, now searched, and the relaxed matching explain the loss: \emph{Bend It Like Beckham} and \emph{Ratatouille}, both in the top 10, match the generic words \emph{film} and \emph{set} through the plot summary or a review, and \emph{hostile} and \emph{environment} through a review, but not \emph{isolated}, which the minimum-match rule allows to be missing. Searching the plot summary is still reasonable for a need about the setting, but generic words need a lower weight.
+\textbf{Result Analysis:} Here the improved requests do worse than analysis only (AP 0.331 against 0.384, P@10 0.40 against 0.70), although both find more relevant films than the baseline (13 and 14 of the 23, against 9). The likely cause is the plot summary, which is now searched, combined with the relaxed matching: \emph{Bend It Like Beckham} and \emph{Ratatouille}, both in the top 10, match the generic words \emph{film} and \emph{set} through the plot summary or a review, and \emph{hostile} and \emph{environment} through a review, but not \emph{isolated}, which the minimum-match rule allows to be missing. Searching the plot summary still makes sense for a need about the setting, but generic words probably need a lower weight.
 
 \subsection{Overall Evaluation}
-Over the five needs, MAP rises from 0.190 in the baseline to 0.288 with analysis only and 0.359 in the improved setup, P@10 goes from 0.50 to 0.46 and 0.54, and R@30 from 0.362 to 0.515 and 0.604. The configurations return 40, 61 and 68 of the 114 relevant films in their top 30. The improved setup is therefore the best overall, and the third configuration shows where the gain comes from. More than half of the gain in MAP comes from the index alone, which finds more relevant films but lower in the list: P@10 even falls on Q3 and Q4. The request parameters add the rest and are what moves P@10 up on Q1, Q2 and Q3, but they do not help on Q4 and they hurt on Q5, where the lenient matching of generic words lets in films that do not fit. The precision-recall curves (Figure~\ref{fig:pr}) show the same ordering: the mean curve of the improved setup lies above the other two at every recall level up to 0.7, and in the baseline no need reaches a recall of 0.5, because it returns fewer than half of the relevant films in its top 30.
+Averaged over the five needs, the improved setup is the best: MAP is 0.359, against 0.288 with analysis only and 0.190 for the baseline, and R@30 is 0.604 against 0.515 and 0.362. P@10 tells a different story (0.54, 0.46 and 0.50) because the index alone finds more relevant films but places them lower: P@10 even falls on Q3 and Q4. The third configuration shows where the gain comes from. More than half of the MAP gain comes from the index, and the request parameters add the rest; they move P@10 up on Q1, Q2 and Q3, do nothing for Q4 and hurt Q5, where the lenient matching of generic words lets in films that do not fit. Across the needs, the three configurations return 40, 61 and 68 of the 114 relevant films in their top 30. The curves in Figure~\ref{fig:pr} agree: the mean curve of the improved setup is above the other two up to a recall of 0.7, and no need reaches a recall of 0.5 in the baseline, which returns fewer than half of the relevant films in its top 30.
 
-Within the limits of five needs and a pool of judged films, the evaluation shows that the word that carries a need must not be optional, that generic words such as \emph{film} and \emph{where} should not count as evidence, and that a need that compares perspectives, like Q1, needs more than matching words.
+Five needs and a pool of judged films are a small base, so these are only indications. Still, the failures point the same way: the word that carries a need should not be optional, generic words such as \emph{film} and \emph{where} should weigh less, and a need that compares perspectives, like Q1, cannot be solved by matching words alone.
 
 \section{Conclusions and Future Work}
 \label{sec:conclusions}
-This work developed PRrevIews, a search system that finds films through the content of audience and critic reviews. IMDb, Rotten Tomatoes, Wikidata and Wikipedia were combined through a reproducible pipeline. The collection has 1,493 films and 438,629 review documents, including 56,637 critic reviews with the full text, out of the 56,838 recovered from the critics' websites.
+We built PRrevIews, a system for searching films through what audiences and critics say about them. A reproducible pipeline combines IMDb, Rotten Tomatoes, Wikidata and Wikipedia into a collection of 1,493 films and 438,629 reviews, with the full text for 56,637 critic reviews (56,838 were recovered from the critics' websites).
 
 The analysis showed that audience and critic reviews give complementary perspectives: audiences rate films 5.2 points higher on average, and 188 films at least 25 points higher than critics do, against 34 the other way round.
 
-In Solr, the improved setup raised \textbf{MAP from 0.190 to 0.359} and recall at 30 from 0.362 to 0.604, but precision at 10 only from 0.50 to 0.54. The analysis-only configuration shows that \textbf{more than half of the MAP gain comes from the index} (stemming and stop words). Field weights and phrase boosts helped most with short-phrase needs such as great acting but slow pacing (AP from 0.33 to 0.51), but lowered precision for the isolated and hostile setting. Generic words such as \emph{film} or \emph{where} still gave false matches at the top, and \textbf{text alone could not reliably find audience--critic disagreement}.
+In Solr, the improved setup raised \textbf{MAP from 0.190 to 0.359} and recall at 30 from 0.362 to 0.604, but precision at 10 only from 0.50 to 0.54. The analysis-only run shows that \textbf{more than half of the MAP gain comes from the index} (stemming and stop words). Field weights and phrase boosts helped most with a short-phrase need such as great acting but slow pacing (AP from 0.33 with analysis only to 0.51) and lowered precision for the isolated and hostile setting. Generic words such as \emph{film} or \emph{where} still gave false matches at the top, and \textbf{text alone could not reliably find audience--critic disagreement}.
 
-The results have limits. There are only five information needs, judged without measuring agreement between judges, and recall is relative to the films returned by the three configurations. The improved requests were designed for these needs, so their gain must be confirmed on others. Also, 68\% of the critic documents carry only a short quote.
+The results have limits. We had five information needs and no measure of agreement between judges, and recall is relative to the films returned by the three configurations. The improved requests were fixed before the films were judged, but they were only tried on these five needs, so the gain must be confirmed on others. In the data, 68\% of the critic documents carry only a short quote.
 
-In the next milestone we will treat the word that carries a need as mandatory, extend the stop list with generic words, use the perspective and the \textbf{audience--critic score gap} as filters and signals, index the film documents with their Wikipedia text for needs about plot and setting, and add semantic retrieval for needs expressed with different words. We will also add more needs and a second judge, and a search interface with perspective filters and snippets.
+For the next phase we plan changes to the matching: the word that carries a need should be mandatory, and the stop list should include generic words. We also want to use the perspective and the \textbf{audience--critic score gap} as filters and signals, index the film documents with their Wikipedia text for needs about plot and setting, and try semantic retrieval for needs expressed with different words. The evaluation should grow with more needs and a second judge, and a search interface with perspective filters and snippets would make the system usable.
 
-Overall, PRrevIews shows that audience and critic reviews are a useful basis for searching films by what people say about them, and that lexical retrieval already serves some needs well (P@10 of 0.80 for strengths and weaknesses), but not those that compare perspectives.
+Searching films through their reviews works for some needs even with lexical retrieval: strengths and weaknesses reach a P@10 of 0.80. It does not work for needs that compare perspectives, which is where we will focus next.
 
 \clearpage
 
@@ -556,7 +551,7 @@ Overall, PRrevIews shows that audience and critic reviews are a useful basis for
 \bibliography{\jobname}
 
 \Needspace{180pt}
-\section{Annexes}
+\section{Appendix}
 
 \begin{table}[H]
   \centering
@@ -572,45 +567,37 @@ Overall, PRrevIews shows that audience and critic reviews are a useful basis for
   \includegraphics[width=\columnwidth]{figs/table_entities.pdf}
 \end{table}
 
-\begin{table}[H]
-  \centering
-  \caption{Audience and critic reviews}
-  \label{tab:perspectives}
-  \includegraphics[width=\columnwidth]{figs/table_perspectives.pdf}
-\end{table}
-
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=\columnwidth]{figs/distinctive_words.pdf}
-  \caption{Words most typical of critic quotes and of audience reviews (weighted log-odds z-score, critic quotes against a sample of audience reviews).}
-  \Description{Two bar charts: critic quotes favour genre and craft words such as thriller, filmmaking and cinematic; audience reviews favour personal viewing words such as movie, think, watch and acting.}
-  \label{fig:words}
-\end{figure}
-
 \clearpage
 \onecolumn
-\begin{minipage}[t]{0.485\textwidth}
-  \centering
-  \includegraphics[width=\linewidth]{figs/audience_ratings.pdf}
-  \captionof{figure}{Distribution of the 1--10 ratings given by audience reviewers.}
-  \label{fig:ratings}
-  \Description{Bar chart of audience ratings from 1 to 10, with the highest peak at 10 and a second peak at 1.}
-\end{minipage}
-
-\vspace{5pt}
 \begin{minipage}{\textwidth}
   \centering
   \captionof{table}{Data quality issues and their handling}
   \label{tab:quality}
-  \inclu  degraphics[width=0.98\textwidth]{figs/table_quality.pdf}
+  \includegraphics[width=0.98\textwidth]{figs/table_quality.pdf}
 \end{minipage}
 
 \vspace{5pt}
 \begin{minipage}{\textwidth}
   \centering
-  \captionof{table}{Fields of a review document}
-  \label{tab:fields}
-  \includegraphics[width=0.98\textwidth]{figs/table_fields.pdf}
+  \captionof{table}{Query parameters of the baseline and the improved setup. In a field list, \texttt{field\textasciicircum n} gives the field the weight $n$.}
+  \label{tab:params}
+  \small
+  \begin{tabularx}{\textwidth}{lXX}
+    \toprule
+    \textbf{Parameter} & \textbf{Baseline} & \textbf{Improved} \\
+    \midrule
+    \texttt{q} & \multicolumn{2}{l}{the information need, as a sentence} \\
+    \texttt{defType} & \multicolumn{2}{l}{\texttt{edismax}} \\
+    \texttt{qf} & \texttt{text summary quote} & \texttt{text summary\textasciicircum 2 quote\textasciicircum 2 film_plot_summary} \\
+    \texttt{pf2}, \texttt{pf3} & --- & \texttt{text\textasciicircum 2 summary\textasciicircum 4 quote\textasciicircum 4} \\
+    \texttt{ps2}, \texttt{ps3} & --- & \texttt{2} \\
+    \texttt{mm} & not set (any term) & \texttt{2<-25\% 9<-3} \\
+    \texttt{filter} & --- & \texttt{language:en}, and \texttt{perspective:audience} for the fourth need \\
+    \texttt{group}, \texttt{group.field}, \texttt{group.main} & \multicolumn{2}{l}{\texttt{true}, \texttt{film_imdb_id}, \texttt{true}} \\
+    \texttt{rows} & \multicolumn{2}{l}{30} \\
+    \texttt{fl} & \multicolumn{2}{l}{film ID, title, year, ratings, perspective, relevance score} \\
+    \bottomrule
+  \end{tabularx}
 \end{minipage}
 
 \vspace{5pt}
@@ -628,7 +615,7 @@ Overall, PRrevIews shows that audience and critic reviews are a useful basis for
   \includegraphics[width=\textwidth]{figs/comparison.png}
   \captionof{figure}{Average precision (left) and precision at 10 (right) of the three configurations for each information need. The last group is the mean over the five needs (MAP for average precision).}
   \label{fig:comparison}
-  \Description{Two bar charts with three bars per information need, for the baseline, analysis only and improved configurations. The improved setup has the highest mean of both measures (MAP 0.359, P@10 0.54), but in precision at 10 the baseline is best on query 4 and analysis only on query 5.}
+  \Description{Two bar charts with three bars per information need for the baseline, analysis only and improved configurations, plus a group with the mean.}
 \end{minipage}
 
 \end{document}
