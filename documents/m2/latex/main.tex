@@ -185,7 +185,7 @@
 \begin{document}
 
 \begin{abstract}
-  Star ratings show whether a film was liked, not why, and audiences and critics often disagree. Film reviews fill that gap. This work prepares the data for PRevIews, a search system that finds films through what their reviews say and contrasts general audiences with professional critics. We link audience reviews from the IMDb Spoiler Dataset to critic reviews from Rotten Tomatoes through Wikidata and recover the full text of 56,838 critic reviews from the critics' websites. We also add film metadata and retain Wikipedia extracts in film documents for future retrieval; the Wikipedia text is not indexed or used in the current evaluation. The collection has 1,492 films and 438,157 reviews. Audiences rate films 5.1 points higher on average, and 188 films at least 25 points above critics (34 in the opposite direction), so having both perspectives for every film makes the collection suited to searching films by what each group says, which ratings alone cannot do.
+  Star ratings show whether a film was liked, not why, and audiences and critics often disagree. Film reviews fill that gap. This work prepares the data for PRevIews, a search system that finds films through what their reviews say and contrasts general audiences with professional critics. We link audience reviews from the IMDb Spoiler Dataset to critic reviews from Rotten Tomatoes through Wikidata and recover the full text of 56,838 critic reviews from the critics' websites. We also add film metadata and retain Wikipedia extracts in film documents for future retrieval; the Wikipedia text is not indexed or used in the current evaluation. The collection has 1,493 films and 438,629 reviews. Audiences rate films 5.2 points higher on average, and 188 films at least 25 points above critics (34 in the opposite direction), so having both perspectives for every film makes the collection suited to searching films by what each group says, which ratings alone cannot do.
 \end{abstract}
 
 \keywords{Information Retrieval, Film Reviews, Critics and Audiences, Data Integration, Web Scraping, Wikidata, Wikipedia, Exploratory Analysis}
@@ -205,7 +205,7 @@
 \section{Introduction}
 Ratings show whether viewers liked a film, but reviews explain why, and audiences and critics often disagree. Yet film search relies on titles, genres and ratings, and the review data is scattered across sources with different identifiers, short critic quotes and noisy files.
 
-We propose PRevIews, a search system that finds films through what their reviews say, distinguishing audiences from critics. Here we prepare its data: we link IMDb audience reviews to Rotten Tomatoes critic reviews through Wikidata, add Wikipedia articles and full critic texts scraped from the critics' websites, then clean, sample and analyse the result. The collection has 1,492 films and 438,157 reviews; audiences rate films 5.1 points higher on average, and 188 films at least 25 points above critics (34 the other way). Our contributions are a reproducible pipeline, the resulting collection, and its quality and exploratory analysis, which define five information needs.
+We propose PRevIews, a search system that finds films through what their reviews say, distinguishing audiences from critics. Here we prepare its data: we link IMDb audience reviews to Rotten Tomatoes critic reviews through Wikidata, add Wikipedia articles and full critic texts scraped from the critics' websites, then clean, sample and analyse the result. The collection has 1,493 films and 438,629 reviews; audiences rate films 5.2 points higher on average, and 188 films at least 25 points above critics (34 the other way). Our contributions are a reproducible pipeline, the resulting collection, and its quality and exploratory analysis, which define five information needs.
 
 \section{Dataset Review and Selection}
 The first step was to find data sources that provide rich, unstructured review text, structured data to describe and filter the films, and at least two sources that can be linked. We reviewed film-review datasets on Kaggle, IMDb's own data releases, Wikidata and Wikipedia, looking for full-text reviews that come with stable identifiers.
@@ -222,8 +222,8 @@ We selected four sources (Table~\ref{tab:sources}). The \textbf{IMDb Spoiler Dat
     & \textbf{IMDb Spoiler Dataset} & \textbf{Clapper (Rotten Tomatoes)} & \textbf{Wikidata} & \textbf{English Wikipedia} \\
     \midrule
     Role & Audience reviews (long text), film details & Critic reviews (short quotes, links to full reviews), film metadata & Links IMDb and Rotten Tomatoes identifiers; names each film's article & Encyclopedic description of each film (full article) \\
-    Version & Kaggle v1, updated 2019-05-22 & Kaggle v4, updated 2023-04-13 & Queried 2026-10-14 & Revisions of 2026-10-14; revision IDs kept \\
-    Volume & 573,913 reviews of 1,572 films & 1,444,963 reviews of 69,263 films; 143,258 film records & 90,761 IMDb $\leftrightarrow$ Rotten Tomatoes pairs; titles for 1,537 items & 1,507 articles for 1,508 linked films \\
+    Version & Kaggle v1, updated 2019-05-22 & Kaggle v4, updated 2023-04-13 & Snapshot of 2026-10-23 & Revisions of 2026-10-23; revision IDs kept \\
+    Volume & 573,913 reviews of 1,572 films & 1,444,963 reviews of 69,263 films; 143,258 film records & 90,789 IMDb $\leftrightarrow$ Rotten Tomatoes pairs; titles for 1,537 items & 1,509 articles for 1,510 linked films \\
     \bottomrule
   \end{tabularx}
 \end{table*}
@@ -232,23 +232,23 @@ Some alternatives were discarded. The Rotten Tomatoes dataset by Leone~\cite{leo
 
 \section{Selection of Suitable Subsets}
 \label{sec:subsets}
-The full sources hold about 1.9 million reviews, most of them about films outside our scope. The collection is restricted to the films of the IMDb Spoiler Dataset: of its 1,572 films, 1,514 link to a Rotten Tomatoes film through Wikidata (many in IMDb are not actually films but tv shows and some have no matching ID between them), 1,508 of these have a titled Rotten Tomatoes page, and \textbf{1,492} keep at least one critic review after cleaning. Wikipedia articles are downloaded for the 1,508 linked films; 1,491 of the final films have one.
+The full sources hold about 1.9 million reviews, most of them about films outside our scope. The collection is restricted to the films of the IMDb Spoiler Dataset: of its 1,572 films, 1,515 link to a Rotten Tomatoes film through Wikidata (many in IMDb are not actually films but tv shows and some have no matching ID between them), 1,509 of these have a titled Rotten Tomatoes page, and \textbf{1,493} keep at least one critic review after cleaning. Wikipedia articles are downloaded for the 1,510 linked films; 1,492 of the final films have one.
 
-Even for these films, the collection would hold 756,730 reviews without limits. Popular films such as blockbusters would dominate, and the raw files need a large amount of memory, which would also slow down later tasks. We decided to cap the reviews \textbf{per film and per source} at 200 (Table~\ref{tab:cap}). Within a capped film, reviews are chosen at random with a fixed seed, keeping the original mix of opinions.
+Even for these films, the collection would hold 757,712 reviews without limits. Popular films such as blockbusters would dominate, and the raw files need a large amount of memory, which would also slow down later tasks. We decided to cap the reviews \textbf{per film and per source} at 200 (Table~\ref{tab:cap}). Within a capped film, reviews are chosen at random with a fixed seed, keeping the original mix of opinions.
 
 \begin{table}[h]
   \centering
-  \caption{Collection size for different caps (1,492 films)}
+  \caption{Collection size for different caps (1,493 films)}
   \label{tab:cap}
   \small
   \begin{tabular}{lrrr}
     \toprule
     Cap per film & Audience & Critics & Total \\
     \midrule
-    50 & 73,529 & 66,880 & 140,409 \\
-    100 & 142,290 & 115,482 & 257,772 \\
-    \textbf{200 (chosen)} & \textbf{259,139} & \textbf{179,018} & \textbf{438,157} \\
-    No cap & 548,957 & 207,773 & 756,730 \\
+    50 & 73,579 & 66,930 & 140,509 \\
+    100 & 142,390 & 115,589 & 257,979 \\
+    \textbf{200 (chosen)} & \textbf{259,339} & \textbf{179,290} & \textbf{438,629} \\
+    No cap & 549,667 & 208,045 & 757,712 \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -292,13 +292,13 @@ The Wikipedia module \footnote{\texttt{data_wikipedia.py}} downloads the English
 The scraper \footnote{\texttt{data_scrape.py}} reads the linked critic reviews and follows each review's link to the critic's website. It waits at least 2 seconds between requests to the same site, skips sites asking for more than 60 seconds. Each of its 32 workers crawls a whole site, so a slow site only occupies its own worker, and the article text is extracted with \texttt{trafilatura}. A page counts as a full review only if it has at least 150 words of article and contains 6 consecutive words of the quote (an exact phrase match, not a Jaccard score), which rejects homepages and redirects. The crawl ran for about 10 hours and recovered \textbf{56,838 full reviews} (Table~\ref{tab:crawl}, appendix).
 
 \subsection{Cleaning}
-The cleaning module \footnote{\texttt{data_clean.py}} decodes HTML codes, removes duplicates, empty texts and placeholders, moves the ``[Full review in Spanish]'' tags of translated quotes into a \texttt{translated} flag, sets fake dates to unknown, converts fractions and letter grades into a 0--1 \texttt{score}, converts IMDb dates to \texttt{YYYY-MM-DD} and durations to minutes, and splits genres, directors and writers into lists. Scraped pages are attached as full texts only if their quote check passes, also after decoding HTML codes, with leftover layout borders removed.
+The cleaning module \footnote{\texttt{data_clean.py}} decodes HTML codes, removes duplicates, empty texts and placeholders, removes the ``[Full review in Spanish]'' tags of translated quotes and detects the \texttt{language} of every review, sets fake dates to unknown, converts fractions and letter grades into a 0--1 \texttt{score}, converts IMDb dates to \texttt{YYYY-MM-DD} and durations to minutes, and splits genres, directors and writers into lists. Scraped pages are attached as full texts only if their quote check passes, also after decoding HTML codes, with leftover layout borders removed.
 
 \subsection{Sampling}
-The sampling module \footnote{\texttt{data_sample.py}} applies the selection of Section~\ref{sec:subsets}: it keeps the 1,492 films with both perspectives and at most 200 reviews per film and source, preserving each film's mix of opinions and taking critic reviews with a full text first.
+The sampling module \footnote{\texttt{data_sample.py}} applies the selection of Section~\ref{sec:subsets}: it keeps the 1,493 films with both perspectives and at most 200 reviews per film and source, preserving each film's mix of opinions and taking critic reviews with a full text first.
 
 \subsection{Document Building}
-The merge module \footnote{\texttt{data_merge.py}} renames every field, chooses each critic review's text (the full review when there is one, otherwise the quote), copies the main film details into each review, and writes \texttt{reviews.jsonl} (438,157 documents) and \texttt{films.jsonl} (1,492 documents, with their Wikipedia articles), the final product of the pipeline.
+The merge module \footnote{\texttt{data_merge.py}} renames every field, chooses each critic review's text (the full review when there is one, otherwise the quote), copies the main film details into each review, and writes \texttt{reviews.jsonl} (438,629 documents) and \texttt{films.jsonl} (1,493 documents, with their Wikipedia articles), the final product of the pipeline.
 
 \section{Conceptual Domain Model}
 Figure~\ref{fig:uml} shows the conceptual model of the collection. Its central entity is the \textbf{review}, an abstract class that is always about one \textbf{movie} and written by one \textbf{reviewer}.
@@ -313,11 +313,11 @@ Figure~\ref{fig:uml} shows the conceptual model of the collection. Its central e
 
 \section{Exploratory Analysis and Collection Characterization}
 \label{sec:eda}
-The final collection holds 1,492 films and 438,157 review documents, with 121.8 million words of review text. The films were released between 1921 and 2018 (median 2003), most of them in the 1990s--2010s, and the most common genres are Drama (754), Comedy (504) and Action (419). The figures below are produced by the last stage of the pipeline \footnote{\texttt{data_analysis.py}}.
+The final collection holds 1,493 films and 438,629 review documents, with 121.8 million words of review text. The films were released between 1921 and 2018 (median 2003), most of them in the 1990s--2010s, and the most common genres are Drama (754), Comedy (504) and Action (420). The figures below are produced by the last stage of the pipeline \footnote{\texttt{data_analysis.py}}.
 
-\textbf{Critics versus audiences.} Comparing each film's Tomatometer with its audience score (Figure~\ref{fig:gap}), audiences rate films 5.1 points higher on average, and large disagreements are mostly one-sided: audiences rate \textbf{188 films at least 25 points higher} than critics, while critics do so for only 34. The largest gaps are \textit{Grandma's Boy} (Tomatometer 15, audience 85), \textit{Drop Dead Fred} (11 vs.\ 77) and \textit{The Boondock Saints} (27 vs.\ 91), which are exactly the films of our first information need.
+\textbf{Critics versus audiences.} Comparing each film's Tomatometer with its audience score (Figure~\ref{fig:gap}), audiences rate films 5.2 points higher on average, and large disagreements are mostly one-sided: audiences rate \textbf{188 films at least 25 points higher} than critics, while critics do so for only 34. The largest gaps are \textit{Grandma's Boy} (Tomatometer 15, audience 85), \textit{Drop Dead Fred} (11 vs.\ 77) and \textit{The Boondock Saints} (27 vs.\ 91), which are exactly the films of our first information need.
 
-\textbf{Review text.} Critic full texts (median 738 words) are about four times longer than audience reviews (186), while the quotes are very short (20), so retrieval will need length normalization~\cite{manning2008}; the 593 critic texts over 5,000 words are mostly pages covering several films (Figure~\ref{fig:lengths}, appendix). The two perspectives also use different words (Figure~\ref{fig:words}): critic quotes favour genre and craft terms such as \textit{thriller}, \textit{filmmaking} and \textit{cinematic}, while audiences describe their own viewing with words such as \textit{movie}, \textit{watch}, \textit{think} and \textit{acting}.
+\textbf{Review text.} Critic full texts (median 738 words) are about four times longer than audience reviews (186), while the quotes are very short (20), so retrieval will need length normalization~\cite{manning2008}; the 590 critic texts over 5,000 words are mostly pages covering several films (Figure~\ref{fig:lengths}, appendix). The two perspectives also use different words (Figure~\ref{fig:words}): critic quotes favour genre and craft terms such as \textit{thriller}, \textit{filmmaking} and \textit{cinematic}, while audiences describe their own viewing with words such as \textit{movie}, \textit{watch}, \textit{think} and \textit{acting}.
 
 \begin{figure}[!ht]
   \centering
@@ -327,7 +327,7 @@ The final collection holds 1,492 films and 438,157 review documents, with 121.8 
   \label{fig:words}
 \end{figure}
 
-\textbf{Opinions and film text.} Audience ratings are polarized, with peaks at 10 and at 1 (mean 7.0/10; Figure~\ref{fig:ratings}), and 69.1\% of critic reviews are fresh (Table~\ref{tab:perspectives}, appendix). The film documents add 5.3 million words of Wikipedia text (median 2,799 words per article).
+\textbf{Opinions and film text.} Audience ratings are polarized, with peaks at 10 and at 1 (mean 7.0/10; Figure~\ref{fig:ratings}), and 69.1\% of critic reviews are fresh (Table~\ref{tab:perspectives}, appendix). The film documents add 5.3 million words of Wikipedia text (median 2,798 words per article).
 
 \begin{figure}[!ht]
   \centering
@@ -340,7 +340,7 @@ The final collection holds 1,492 films and 438,157 review documents, with 121.8 
 \begin{figure}[h]
   \centering
   \includegraphics[width=0.6\columnwidth]{figs/critics_vs_audiences.pdf}
-  \caption{Tomatometer versus audience score for the 1,486 films with both scores. Audiences rate 188 films at least 25 points higher than critics; critics do so for 34.}
+  \caption{Tomatometer versus audience score for the 1,487 films with both scores. Audiences rate 188 films at least 25 points higher than critics; critics do so for 34.}
   \Description{Scatter plot of critic and audience scores per film: most films lie near the diagonal, a large group lies well above it (audiences much higher) and a small group well below it.}
   \label{fig:gap}
 \end{figure}
