@@ -1,4 +1,5 @@
 data/
+feedback/feedback.json
 project_files/
 .venv/
 **/__pycache__/
