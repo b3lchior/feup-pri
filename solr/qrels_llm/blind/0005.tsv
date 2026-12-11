@@ -1,0 +1,64 @@
+film	relevant	title	seen	judge	reason
+tt0166924	0	Mulholland Dr.	0	fresh agent	Set in Hollywood; snippet about another film.
+tt4046784	1	Maze Runner: The Scorch Trials	0	fresh agent	Survival in the Scorch, a desolate hostile desert.
+tt0040897	1	The Treasure of the Sierra Madre	0	fresh agent	Prospecting in the wild, remote Mexican mountains with bandits and harsh elements.
+tt0335266	0	Lost in Translation	0	fresh agent	Cultural isolation in Tokyo, not a hostile environment.
+tt2106476	0	The Hunt	0	fresh agent	Social ostracism in a village, not a hostile setting.
+tt1024648	0	Argo	0	fresh agent	Politically hostile city, not an isolated wilderness or similar setting.
+tt0175880	0	Magnolia	0	fresh agent	Urban Los Angeles drama.
+tt3659388	1	The Martian	0	fresh agent	Astronaut stranded alone on hostile Mars.
+tt0309698	1	Identity	0	fresh agent	Strangers trapped in remote desert motel during violent storm.
+tt0499549	1	Avatar	0	fresh agent	Distant alien world Pandora, hostile to humans.
+tt1951266	0	The Hunger Games: Mockingjay, Part 2	0	fresh agent	Urban war zone in the Capitol, not isolated.
+tt4975722	0	Moonlight	0	fresh agent	Urban Miami neighbourhood; social hostility only.
+tt0107554	0	Menace II Society	0	fresh agent	Urban projects; social hostility only.
+tt0101507	0	Boyz N the Hood	0	fresh agent	Inner-city Los Angeles; social hostility only.
+tt0101700	0	Delicatessen	0	fresh agent	Post-apocalyptic apartment building in a city, not isolated wilderness.
+tt0286499	0	Bend It Like Beckham	0	fresh agent	Suburban London sports comedy.
+tt2034800	0	The Great Wall	0	fresh agent	Large army fortress battle, not an isolated survival setting.
+tt0276919	0	Dogville	0	fresh agent	Small town with hostile people; staged, not hostile environment.
+tt1355644	1	Passengers	0	fresh agent	Stranded on a spaceship in deep space.
+tt0033467	0	Citizen Kane	0	fresh agent	Biographical drama; no hostile setting.
+tt0099487	0	Edward Scissorhands	0	fresh agent	Suburban fantasy.
+tt1379182	0	Dogtooth	0	fresh agent	Isolated family estate but not physically hostile.
+tt3682448	0	Bridge of Spies	0	fresh agent	Cold War legal and diplomatic drama.
+tt5052448	0	Get Out	0	fresh agent	Suburban estate with hostile people, not hostile environment.
+tt0090605	1	Aliens	0	fresh agent	Remote alien colony on a hostile moon.
+tt3464902	0	The Lobster	0	fresh agent	Dystopian hotel satire.
+tt0093058	0	Full Metal Jacket	0	fresh agent	Boot camp and urban war; not isolated setting.
+tt1790864	1	The Maze Runner	0	fresh agent	Boys trapped in an enclosed glade surrounded by a deadly maze.
+tt0887912	0	The Hurt Locker	0	fresh agent	Urban war zone, not isolated setting.
+tt1454468	1	Gravity	0	fresh agent	Astronauts stranded in space.
+tt3460252	1	The Hateful Eight	0	fresh agent	Strangers trapped in remote cabin during a Wyoming blizzard.
+tt1411250	1	Riddick	0	fresh agent	Stranded on a sun-scorched hostile alien planet.
+tt1091191	1	Lone Survivor	0	fresh agent	SEAL team stranded in hostile Afghan mountains.
+tt2719848	1	Everest	0	fresh agent	Climbers caught in a storm on Mount Everest.
+tt0422720	0	Marie Antoinette	0	fresh agent	Royal court drama at Versailles.
+tt5362988	1	Wind River	0	fresh agent	Remote snowbound Wyoming reservation with deadly cold.
+tt0061512	0	Cool Hand Luke	0	fresh agent	Prison chain gang, not an isolated hostile environment.
+tt4263482	1	The Witch	0	fresh agent	Family homestead isolated at edge of hostile wilderness.
+tt1182345	1	Moon	0	fresh agent	Lone worker on a lunar station.
+tt1663202	1	The Revenant	0	fresh agent	Survival in frozen uncharted wilderness.
+tt4016934	0	The Handmaiden	0	fresh agent	Remote estate, but not a hostile environment.
+tt0084787	1	The Thing	0	fresh agent	Isolated Antarctic research station.
+tt0382932	0	Ratatouille	0	fresh agent	Paris kitchen comedy.
+tt1601913	1	The Grey	0	fresh agent	Plane crash survivors in Alaskan wilderness with wolves.
+tt3315342	0	Logan	0	fresh agent	Road movie; hostility is social, not isolated setting.
+tt0102744	1	Quigley Down Under	0	fresh agent	Trek through hostile Australian Outback wilderness.
+tt1130884	1	Shutter Island	0	fresh agent	Isolated island asylum during a storm.
+tt0087544	1	Nausicaä of the Valley of the Wind	0	fresh agent	Isolated valley bordering a toxic, hostile jungle.
+tt0362227	0	The Terminal	0	fresh agent	Stuck in an airport; not hostile.
+tt0249462	0	Billy Elliot	0	fresh agent	Mining town drama; social hostility only.
+tt0480249	1	I Am Legend	0	fresh agent	Last man in a deserted city overrun by infected.
+tt0113247	0	Hate	0	fresh agent	Urban suburb; social hostility only.
+tt0106856	0	Falling Down	0	fresh agent	Urban Los Angeles.
+tt1193138	0	Up in the Air	0	fresh agent	Corporate travel drama.
+tt0448134	1	Sunshine	0	fresh agent	Spaceship crew on mission toward the sun.
+tt0457430	1	Pan's Labyrinth	0	fresh agent	Remote mountain forest military outpost amid guerrilla war.
+tt2338151	0	PK	0	fresh agent	Comedy mostly in Indian cities.
+tt0206634	0	Children of Men	0	fresh agent	Dystopian Britain; hostile but not isolated.
+tt2293640	0	Minions	0	fresh agent	Animated comedy on global road trip.
+tt0319262	1	The Day After Tomorrow	0	fresh agent	Survivors in frozen, cut-off New York and Antarctica.
+tt0289043	1	28 Days Later	0	fresh agent	Few survivors isolated in deserted, infected Britain.
+tt0106246	1	Alive	0	fresh agent	Plane crash survivors stranded in the Andes.
+tt1457767	0	The Conjuring	0	fresh agent	Haunted farmhouse horror; not isolated hostile environment.

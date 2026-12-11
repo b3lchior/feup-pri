@@ -1,0 +1,5 @@
+need	judge	films	both relevant	group only	LLM only	neither	agreement	kappa
+Q2	fresh agent	54	19	1	11	23	0.778	0.568
+Q3	main session	57	18	8	8	23	0.719	0.434
+Q4	fresh agent	72	26	3	15	28	0.750	0.513
+Q5	fresh agent	63	19	4	9	31	0.794	0.575

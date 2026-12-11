@@ -9,7 +9,7 @@ SOURCE := ../data/documents/reviews.jsonl
 INDEX := ../data/solr/home
 IMPROVED_CORE := reviews_improved
 
-.PHONY: all up schema populate improved improved-schema down clean trec_eval pool evaluate
+.PHONY: all up schema populate improved improved-schema down clean trec_eval pool evaluate voting-grid agreement
 
 all: up schema populate
 
@@ -60,4 +60,11 @@ evaluate:
 	./evaluate.sh queries/baseline qrels $(CORE) results/baseline
 	./evaluate.sh queries/baseline qrels $(IMPROVED_CORE) results/analysis_only
 	./evaluate.sh queries/improved qrels $(IMPROVED_CORE) results/improved
-	./scripts/compare.py results/baseline results/analysis_only results/improved
+	./evaluate.sh queries/voting qrels $(IMPROVED_CORE) results/voting
+	./scripts/compare.py results/baseline results/analysis_only results/improved results/voting
+
+voting-grid:
+	./scripts/voting.py
+
+agreement:
+	./scripts/agreement.py

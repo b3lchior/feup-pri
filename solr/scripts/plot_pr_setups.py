@@ -6,7 +6,7 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 
-TITLES = {"baseline": "Baseline", "analysis_only": "Analysis only", "improved": "Improved"}
+TITLES = {"baseline": "Baseline", "analysis_only": "Analysis only", "improved": "Improved", "voting": "Voting"}
 COLORS = ["#1b9e77", "#d95f02", "#7570b3", "#e7298a", "#66a61e"]
 
 

@@ -8,6 +8,8 @@ from pathlib import Path
 
 import requests
 
+from voting import rank
+
 
 def fetch_solr_results(query_file, solr_uri, collection):
     try:
@@ -15,6 +17,9 @@ def fetch_solr_results(query_file, solr_uri, collection):
     except FileNotFoundError:
         print(f"Error: Query file {query_file} not found.")
         sys.exit(1)
+
+    if "vote" in query_params:
+        return rank(query_params, solr_uri, collection)
 
     uri = f"{solr_uri}/{collection}/select"
 
