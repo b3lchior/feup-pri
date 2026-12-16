@@ -1,0 +1,99 @@
+query,film_imdb_id,title,relevant,confidence,reason
+1,tt0052357,Vertigo,0,clear,reviews do not show audiences enjoying a film that critics disliked
+1,tt0054215,Psycho,0,clear,reviews do not show audiences enjoying a film that critics disliked
+1,tt0100157,Misery,0,clear,reviews do not show audiences enjoying a film that critics disliked
+1,tt0101775,Drop Dead Fred,1,clear,audience reviews enjoy the film and say that the critics disliked it
+1,tt0102070,Hudson Hawk,1,clear,audience reviews enjoy the film and say that the critics disliked it
+1,tt0107120,Hocus Pocus,1,clear,audience reviews enjoy the film and say that the critics disliked it
+1,tt0107362,Last Action Hero,0,borderline,"several reviews defend it against the critics, but less than half of the audience liked it"
+1,tt0110538,Mixed Nuts,0,borderline,"a few reviews defend it against the critics, but less than half of the audience liked it"
+1,tt0116654,The Island of Dr. Moreau,0,clear,reviews do not show audiences enjoying a film that critics disliked
+1,tt0119925,The Postman,1,borderline,many audience reviews enjoy it and do not understand why the critics panned it
+1,tt0120737,The Lord of the Rings: The Fellowship of the Ring,0,clear,reviews do not show audiences enjoying a film that critics disliked
+1,tt0145681,The Bone Collector,1,clear,audience reviews enjoy the film and say that the critics disliked it
+1,tt0146316,Lara Croft: Tomb Raider,0,borderline,"some reviews defend it against the critics, but less than half of the audience liked it"
+1,tt0212346,Miss Congeniality,1,clear,audience reviews enjoy the film and say that the critics disliked it
+1,tt0244244,Swordfish,1,clear,audience reviews enjoy the film and say that the critics disliked it
+1,tt0265086,Black Hawk Down,0,clear,reviews do not show audiences enjoying a film that critics disliked
+1,tt0293508,The Phantom of the Opera,1,clear,audience reviews enjoy the film and say that the critics disliked it
+1,tt0302640,The Hot Chick,1,clear,audience reviews enjoy the film and say that the critics disliked it
+1,tt0309987,The Dreamers,0,clear,reviews do not show audiences enjoying a film that critics disliked
+1,tt0317219,Cars,0,clear,reviews do not show audiences enjoying a film that critics disliked
+1,tt0320661,Kingdom of Heaven,1,borderline,"audiences liked it; few reviews mention the critics, but they call it underrated and dispute the bad reviews"
+1,tt0320691,Underworld,1,clear,audience reviews enjoy the film and say that the critics disliked it
+1,tt0351977,Walking Tall,1,borderline,most of the audience liked it; reviews enjoy it and answer the bad reviews
+1,tt0382625,The Da Vinci Code,1,clear,audience reviews enjoy the film and say that the critics disliked it
+1,tt0382932,Ratatouille,0,clear,reviews do not show audiences enjoying a film that critics disliked
+1,tt0398165,The Longest Yard,1,clear,audience reviews enjoy the film and say that the critics disliked it
+1,tt0449088,Pirates of the Caribbean: At World's End,1,clear,audience reviews enjoy the film and say that the critics disliked it
+1,tt0456554,Grandma's Boy,1,clear,audience reviews enjoy the film and say that the critics disliked it
+1,tt0457939,The Holiday,1,clear,audience reviews enjoy the film and say that the critics disliked it
+1,tt0974015,Justice League,1,borderline,many audience reviews enjoy it and say that the critics got it wrong
+1,tt1013752,Fast & Furious,1,clear,audience reviews enjoy the film and say that the critics disliked it
+1,tt1197624,Law Abiding Citizen,1,clear,audience reviews enjoy the film and say that the critics disliked it
+1,tt1386697,Suicide Squad,1,clear,audience reviews enjoy the film and say that the critics disliked it
+1,tt1485796,The Greatest Showman,1,clear,audience reviews enjoy the film and say that the critics disliked it
+1,tt1650554,Kick-Ass 2,1,clear,audience reviews enjoy the film and say that the critics disliked it
+1,tt2975590,Batman v Superman: Dawn of Justice,1,clear,audience reviews enjoy the film and say that the critics disliked it
+1,tt3011894,Wild Tales,0,clear,reviews do not show audiences enjoying a film that critics disliked
+1,tt3521164,Moana,0,clear,reviews do not show audiences enjoying a film that critics disliked
+1,tt3890160,Baby Driver,0,clear,reviews do not show audiences enjoying a film that critics disliked
+1,tt4622512,Battle of the Sexes,0,clear,reviews do not show audiences enjoying a film that critics disliked
+2,tt0113189,GoldenEye,0,clear,not about grief or loss
+2,tt0119643,Meet Joe Black,0,borderline,about a man facing his own death; grief for a loved one is secondary
+2,tt0294870,Rent,1,borderline,a main character grieves for his girlfriend and the group loses a friend; reviews mention the grief
+2,tt0368447,The Village,1,borderline,the village exists because its founders lost loved ones; reviews call it an allegory of grief
+2,tt0449467,Babel,1,borderline,two of the stories are about families after a death; reviews name grief as a theme
+2,tt0492956,The Game Plan,0,clear,not about grief or loss
+2,tt0814314,Seven Pounds,1,borderline,the main character acts out of guilt and grief after the death of his partner
+2,tt1345836,The Dark Knight Rises,0,borderline,"the hero grieves at the start, but the story is about saving the city"
+2,tt1371150,This Is Where I Leave You,1,clear,story or reviews about coping with the loss of a loved one
+2,tt1396484,It,1,borderline,"the main character grieves for his younger brother, which drives the story"
+2,tt2380307,Coco,1,clear,story or reviews about coping with the loss of a loved one
+2,tt2674426,Me Before You,0,borderline,romance about a decision to die; the grief comes only at the end
+2,tt3748528,Rogue One: A Star Wars Story,0,clear,not about grief or loss
+2,tt4972582,Split,0,clear,not about grief or loss
+3,tt0050212,The Bridge on the River Kwai,0,clear,no review found with both praise of the acting and a slow pace
+3,tt0071315,Chinatown,1,clear,a review praises the acting and complains about the slow pace
+3,tt0079944,Stalker,1,clear,a review praises the acting and complains about the slow pace
+3,tt0117737,Stealing Beauty,1,borderline,a review praises the main performance and calls the pace slow and boring
+3,tt0119313,Hope Floats,1,borderline,"reviews praise the acting and call the film slow, although mildly"
+3,tt0182789,Bicentennial Man,1,borderline,reviews praise the acting of Robin Williams and call the film slow or boring
+3,tt1205489,Gran Torino,0,clear,no review found with both praise of the acting and a slow pace
+3,tt1212428,The Lost City of Z,1,clear,a review praises the acting and complains about the slow pace
+4,tt0075686,Annie Hall,0,clear,audience reviews do not describe the story as confusing
+4,tt0101775,Drop Dead Fred,0,borderline,confusion is hardly mentioned (2% of the audience reviews)
+4,tt0102070,Hudson Hawk,0,borderline,"some reviews say that the plot makes no sense, but it is not a recurring complaint (6%)"
+4,tt0110366,The Little Rascals,0,clear,audience reviews do not describe the story as confusing
+4,tt0116922,Lost Highway,1,clear,audience reviews call the story confusing or hard to follow
+4,tt0119643,Meet Joe Black,0,borderline,only one review calls the film confusing (3% mention it)
+4,tt0139654,Training Day,0,clear,audience reviews do not describe the story as confusing
+4,tt0206634,Children of Men,1,clear,audience reviews call the story confusing or hard to follow
+4,tt0211915,Amélie,0,clear,audience reviews do not describe the story as confusing
+4,tt0242653,The Matrix Revolutions,1,clear,audience reviews call the story confusing or hard to follow
+4,tt0285531,Dreamcatcher,1,clear,audience reviews call the story confusing or hard to follow
+4,tt0289879,The Butterfly Effect,1,clear,audience reviews call the story confusing or hard to follow
+4,tt0293508,The Phantom of the Opera,0,clear,audience reviews do not describe the story as confusing
+4,tt0332280,The Notebook,0,clear,audience reviews do not describe the story as confusing
+4,tt0368891,National Treasure,0,clear,audience reviews do not describe the story as confusing
+4,tt0371746,Iron Man,0,clear,audience reviews do not describe the story as confusing
+4,tt0401792,Sin City,0,borderline,only two reviews found it confusing (3% mention it)
+4,tt0431308,P.S. I Love You,0,borderline,only two reviews found it hard to follow (5% mention it)
+4,tt0435761,Toy Story 3,0,clear,audience reviews do not describe the story as confusing
+4,tt0441773,Kung Fu Panda,0,clear,audience reviews do not describe the story as confusing
+4,tt0478304,The Tree of Life,1,clear,audience reviews call the story confusing or hard to follow
+4,tt0803096,Warcraft,1,clear,audience reviews call the story confusing or hard to follow
+4,tt1133985,Green Lantern,1,borderline,several audience reviews call the story confusing or hard to follow (9% mention it)
+4,tt1197624,Law Abiding Citizen,0,clear,audience reviews do not describe the story as confusing
+4,tt1243957,The Tourist,1,borderline,several audience reviews call the plot confusing (8% mention it)
+4,tt1285016,The Social Network,0,borderline,only two reviews found it confusing (6% mention it)
+4,tt1375670,Grown Ups,0,clear,audience reviews do not describe the story as confusing
+4,tt1392170,The Hunger Games,0,borderline,"the complaints are about the shaky camera and the action scenes, not the story"
+4,tt1403981,Remember Me,0,clear,audience reviews do not describe the story as confusing
+4,tt1478338,Bridesmaids,0,clear,audience reviews do not describe the story as confusing
+4,tt1560747,The Master,1,clear,audience reviews call the story confusing or hard to follow
+4,tt3659388,The Martian,0,clear,audience reviews do not describe the story as confusing
+4,tt5519340,Bright,0,borderline,"a few reviews found it confusing, but it is not a recurring complaint (6%)"
+5,tt0078748,Alien,1,clear,"set in space or on another world, isolated and hostile"
+5,tt0431197,The Kingdom,0,clear,not set in an isolated and hostile place
+5,tt0816692,Interstellar,1,clear,"set in space or on another world, isolated and hostile"
