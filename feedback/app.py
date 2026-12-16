@@ -11,6 +11,7 @@ from html.parser import HTMLParser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parent
@@ -87,7 +88,12 @@ def query_parts(text, query):
 def load_feedback():
     try:
         value = json.loads(STORE.read_text())
-        return value if isinstance(value, list) else []
+        if not isinstance(value, list):
+            return []
+        latest = {}
+        for row in value:
+            latest[feedback_key(row)] = row
+        return list(latest.values())
     except (OSError, json.JSONDecodeError):
         return []
 
@@ -109,8 +115,17 @@ def solr(params):
     data = json.dumps(params).encode()
     req = Request(f"{SOLR_URL}/{SOLR_CORE}/select", data=data,
                   headers={"Content-Type": "application/json"}, method="POST")
-    with urlopen(req, timeout=20) as response:
-        return json.loads(response.read())
+    try:
+        with urlopen(req, timeout=20) as response:
+            return json.loads(response.read())
+    except HTTPError as exc:
+        body = exc.read().decode("utf-8", errors="replace")
+        try:
+            error = json.loads(body).get("error", {})
+            details = error.get("msg") or error.get("trace") or body[:1200]
+        except (json.JSONDecodeError, AttributeError):
+            details = body[:1200]
+        raise RuntimeError(f"Solr returned HTTP {exc.code}: {details or exc.reason}") from exc
 
 
 def quote_solr(value):
@@ -118,7 +133,12 @@ def quote_solr(value):
 
 
 def feedback_key(row):
-    return (row.get("user", ""), row.get("query", "").strip().lower(), row.get("film_id", ""))
+    return (row.get("user", ""), normalize_query(row.get("query", "")), row.get("film_id", ""))
+
+
+def normalize_query(value):
+    value = re.sub(r"[^\w\s']", " ", str(value).lower())
+    return " ".join(value.split())
 
 
 def terms_for_films(ids, query):
@@ -159,14 +179,29 @@ def review_summaries_for_films(ids):
         return {}
 
 
+def downrank_disliked(docs, terms):
+    if not terms:
+        return docs
+    term_set = set(terms)
+    for doc in docs:
+        text_terms = set(TOKEN.findall((doc.get("text") or "").lower()))
+        matches = len(term_set & text_terms)
+        score = float(doc.get("score") or 0)
+        doc["score"] = score * max(0.25, 1.0 - 0.15 * matches)
+    return sorted(docs, key=lambda doc: float(doc.get("score") or 0), reverse=True)
+
+
 def search(payload):
     query = str(payload.get("query", "")).strip()
     user = str(payload.get("user", "Guest")).strip() or "Guest"
     if not query:
         raise ValueError("Enter a search description first.")
+    query = normalize_query(query)
+    if not query:
+        raise ValueError("Enter some words to search for.")
     feedback = load_feedback()
-    normalized = query.lower()
-    personal = [r for r in feedback if r.get("user") == user and r.get("query", "").lower() == normalized]
+    normalized = query
+    personal = [r for r in feedback if r.get("user") == user and normalize_query(r.get("query", "")) == normalized]
     liked = [r["film_id"] for r in personal if r.get("vote") == "like"]
     disliked = [r["film_id"] for r in personal if r.get("vote") == "dislike"]
     liked_terms = terms_for_films(liked, query)
@@ -174,7 +209,7 @@ def search(payload):
 
     votes = defaultdict(list)
     for row in feedback:
-        if row.get("query", "").lower() == normalized:
+        if normalize_query(row.get("query", "")) == normalized:
             votes[row.get("film_id")].append(row.get("vote"))
     consensus = []
     for film_id, choices in votes.items():
@@ -183,7 +218,6 @@ def search(payload):
             consensus.append(film_id)
 
     boosts = [f"text:{quote_solr(term)}^1.5" for term in liked_terms]
-    boosts += [f"text:{quote_solr(term)}^-1.0" for term in disliked_terms]
     boosts += [f"film_imdb_id:{quote_solr(fid)}^2.0" for fid in consensus]
     params = {
         "query": query,
@@ -192,7 +226,7 @@ def search(payload):
         "params": {"defType": "edismax", "qf": "text summary^2 quote^2 film_plot_summary",
                    "pf2": "text^2 summary^4 quote^4", "ps2": "2", "pf3": "text^2 summary^4 quote^4",
                    "ps3": "2", "mm": "2<-25% 9<-3", "group": "true", "group.field": "film_imdb_id",
-                   "group.main": "true", "rows": 30, "fl": "id,film_imdb_id,film_title,film_year,film_genres,film_tomatometer,film_audience_score,film_imdb_rating,perspective,score,text,summary",
+                   "group.main": "true", "rows": 100, "fl": "id,film_imdb_id,film_title,film_year,film_genres,film_tomatometer,film_audience_score,film_imdb_rating,perspective,score,text,summary",
                    "hl": "true", "hl.fl": "text,summary,quote", "hl.method": "unified", "hl.snippets": 2,
                    "hl.fragsize": 260, "hl.tag.pre": "<em>", "hl.tag.post": "</em>", "hl.encoder": "html"},
     }
@@ -204,6 +238,7 @@ def search(payload):
     docs = result.get("grouped", {}).get("film_imdb_id", {}).get("doclist", {}).get("docs")
     if docs is None:
         docs = result.get("response", {}).get("docs", [])
+    docs = downrank_disliked(docs, disliked_terms)[:30]
     missing_summary_ids = [doc.get("film_imdb_id") for doc in docs if not doc.get("summary") and doc.get("film_imdb_id")]
     extra_summaries = review_summaries_for_films(missing_summary_ids)
     for doc in docs:
@@ -263,14 +298,15 @@ class Handler(BaseHTTPRequestHandler):
             path = urlparse(self.path).path
             if path == "/api/feedback":
                 user, query, film_id, vote = (str(payload.get(k, "")).strip() for k in ("user", "query", "film_id", "vote"))
-                if not all((user, query, film_id)) or vote not in ("like", "dislike"):
-                    raise ValueError("User, query, film and a like/dislike vote are required.")
+                if not all((user, query, film_id)) or vote not in ("like", "dislike", "remove"):
+                    raise ValueError("User, query and film are required, with a like, dislike or remove action.")
                 rows = load_feedback()
-                key = (user, query.lower(), film_id)
+                key = (user, normalize_query(query), film_id)
                 rows = [r for r in rows if feedback_key(r) != key]
-                rows.append({"user": user, "query": query.lower(), "film_id": film_id, "vote": vote})
+                if vote != "remove":
+                    rows.append({"user": user, "query": normalize_query(query), "film_id": film_id, "vote": vote})
                 save_feedback(rows)
-                self.send_json(200, {"ok": True})
+                self.send_json(200, {"ok": True, "vote": None if vote == "remove" else vote})
             elif path == "/api/search":
                 self.send_json(200, search(payload))
             else:

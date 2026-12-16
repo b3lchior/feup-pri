@@ -1,15 +1,18 @@
 # PRevIews
 
-PRevIews is a local film discovery site backed by the M2 improved Solr core (`reviews_improved`). Choose Catarina, Sara, João or Tiago, search by a film mood or story, and mark results “For me” or “Not for me”. The site stores feedback locally in `feedback/feedback.json` and uses it to tune later searches.
+PRevIews is a local film discovery site backed by the M2 improved Solr core (`reviews_improved`). Choose Catarina, Sara, João or Tiago, search by a film mood or story, and mark results “For me” or “Not for me”. The site stores feedback in `feedback/feedback.json` and uses it to tune later searches. This file is shared through Git so teammates can contribute votes and run the same consensus evaluation. Commit and push updated votes, then teammates pull them before evaluating. Avoid editing the file on multiple machines at the same time; the latest Git version wins if concurrent edits conflict.
 
 ## Start
 
-From the repository root, start the improved Solr core if it is not already indexed:
+From the repository root, start the existing Solr container and wait for the already-indexed improved core:
 
 ```sh
 cd solr
-make improved
+docker compose up -d
+timeout 120 bash -c 'until curl -sf http://localhost:8983/solr/reviews_improved/admin/ping > /dev/null; do sleep 2; done'
 ```
+
+Run `make improved` only for the initial index build (or when intentionally rebuilding the index). It uploads the full review collection and can take several minutes; do not rerun it just to start Solr.
 
 Then, in another terminal, launch the app:
 
@@ -34,13 +37,13 @@ The lookup uses the IMDb IDs to find matching TMDB movies and saves only poster 
 ## Prototype behavior
 
 - Search sends the query to Solr using the improved M2 eDisMax fields, phrase boosts, minimum-match setting and English filter.
-- Like and Skip judgements are stored per profile, normalized query and film. On the next search for that same query, terms from up to five English review documents for each judged film are added as positive or negative boost queries.
+- Each profile can have one like or dislike per normalized query and film. Punctuation and repeated whitespace are normalized both for Solr retrieval and feedback matching, so adding a final period keeps the same ranking and feedback. Choosing the other vote replaces it; clicking the selected vote again removes it from `feedback.json`. The buttons show a strong selected state and a save/removal message. On the next search for that same query, terms from up to five query-matching English reviews for each liked/disliked film are used: liked terms receive positive Solr boosts, while disliked terms lower matching candidates' scores in a local reranking step.
 - Shared feedback is counted across profiles for the same query. A film with at least three votes and at least 70% likes receives a shared film boost.
 - The page displays film details, a matching review excerpt with an option to read the full review, the user's current vote and a shared-consensus badge. It shows the IMDb rating but omits critics' and audience scores.
 - Film results show the poster alongside the film synopsis, an audience review summary when available, genres, ratings and directors. Query words are highlighted in the synopsis, and Solr highlights matches from review text, review summaries or critic quotes so the page can show which review field matched; they are not a complete explanation of the ranking score. Expanding a review leaves the highlighted matching excerpt visible above the full text.
 - When `feedback/posters.json` exists, result cards show matching TMDB posters and keep the green artwork as a fallback.
 
-This is an experimental local prototype. The feedback store is ignored by Git. The four profiles are labels rather than accounts, so use them as study participants' separate profiles on a trusted local machine.
+This is an experimental local prototype. The four profiles are labels rather than accounts, so they do not provide authentication or privacy between participants.
 
 ## Evaluate feedback (four-member holdout)
 

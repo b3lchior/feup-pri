@@ -1,0 +1,128 @@
+[
+  {
+    "user": "Catarina",
+    "query": "audiences liked the film although critics disliked it.",
+    "film_id": "tt0161081",
+    "vote": "like"
+  },
+  {
+    "user": "Catarina",
+    "query": "audiences liked the film although critics disliked it.",
+    "film_id": "tt0453451",
+    "vote": "like"
+  },
+  {
+    "user": "Catarina",
+    "query": "audiences liked the film although critics disliked it.",
+    "film_id": "tt1133985",
+    "vote": "like"
+  },
+  {
+    "user": "Catarina",
+    "query": "audiences liked the film although critics disliked it.",
+    "film_id": "tt0177789",
+    "vote": "dislike"
+  },
+  {
+    "user": "Catarina",
+    "query": "audiences liked the film although critics disliked it.",
+    "film_id": "tt0422720",
+    "vote": "dislike"
+  },
+  {
+    "user": "Catarina",
+    "query": "films about coping with grief and the loss of a loved one",
+    "film_id": "tt0102492",
+    "vote": "like"
+  },
+  {
+    "user": "Catarina",
+    "query": "films about coping with grief and the loss of a loved one",
+    "film_id": "tt2245084",
+    "vote": "like"
+  },
+  {
+    "user": "Catarina",
+    "query": "great acting but slow pacing",
+    "film_id": "tt0159097",
+    "vote": "like"
+  },
+  {
+    "user": "Catarina",
+    "query": "great acting but slow pacing",
+    "film_id": "tt0107818",
+    "vote": "like"
+  },
+  {
+    "user": "Catarina",
+    "query": "great acting but slow pacing",
+    "film_id": "tt0822832",
+    "vote": "dislike"
+  },
+  {
+    "user": "Catarina",
+    "query": "films where the audience found the story confusing",
+    "film_id": "tt1049413",
+    "vote": "dislike"
+  },
+  {
+    "user": "Catarina",
+    "query": "films where the audience found the story confusing",
+    "film_id": "tt1133985",
+    "vote": "like"
+  },
+  {
+    "user": "Catarina",
+    "query": "films where the audience found the story confusing",
+    "film_id": "tt1935859",
+    "vote": "like"
+  },
+  {
+    "user": "Catarina",
+    "query": "films where the audience found the story confusing",
+    "film_id": "tt0120737",
+    "vote": "dislike"
+  },
+  {
+    "user": "Catarina",
+    "query": "film set in an isolated and hostile environment",
+    "film_id": "tt3659388",
+    "vote": "like"
+  },
+  {
+    "user": "Catarina",
+    "query": "film set in an isolated and hostile environment",
+    "film_id": "tt0106246",
+    "vote": "dislike"
+  },
+  {
+    "user": "Catarina",
+    "query": "film set in an isolated and hostile environment",
+    "film_id": "tt1355644",
+    "vote": "like"
+  },
+  {
+    "user": "Catarina",
+    "query": "film set in an isolated and hostile environment",
+    "film_id": "tt0286499",
+    "vote": "dislike"
+  },
+  {
+    "user": "Catarina",
+    "query": "film set in an isolated and hostile environment",
+    "film_id": "tt1790864",
+    "vote": "like"
+  },
+  {
+    "user": "Catarina",
+    "query": "film set in an isolated and hostile environment",
+    "film_id": "tt0382932",
+    "vote": "dislike"
+  },
+  {
+    "user": "Catarina",
+    "query": "film set in an isolated and hostile environment",
+    "film_id": "tt5052448",
+    "vote": "like"
+  }
+]

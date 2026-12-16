@@ -15,7 +15,8 @@ TOKEN = re.compile(r"[a-z][a-z']{2,}")
 
 
 def norm(value):
-    return " ".join(str(value).lower().split())
+    value = re.sub(r"[^\w\s']", " ", str(value).lower())
+    return " ".join(value.split())
 
 
 def quote(value):
@@ -58,7 +59,17 @@ def ranking(response):
     docs = response.get("grouped", {}).get("film_imdb_id", {}).get("doclist", {}).get("docs")
     if docs is None:
         docs = response.get("response", {}).get("docs", [])
-    return [doc["film_imdb_id"] for doc in docs if doc.get("film_imdb_id")]
+    return docs
+
+
+def downrank_disliked(docs, terms):
+    term_set = set(terms)
+    for doc in docs:
+        text_terms = set(TOKEN.findall((doc.get("text") or "").lower()))
+        matches = len(term_set & text_terms)
+        score = float(doc.get("score") or 0)
+        doc["score"] = score * max(0.25, 1.0 - 0.15 * matches)
+    return sorted(docs, key=lambda doc: float(doc.get("score") or 0), reverse=True)
 
 
 def metrics(ranked, relevant):
@@ -95,7 +106,11 @@ def main():
     args = parser.parse_args()
     if args.held_out not in args.members or len(args.members) < 4:
         parser.error("--held-out must be one of at least four --members")
-    feedback = json.loads(args.feedback.read_text()) if args.feedback.exists() else []
+    feedback_rows = json.loads(args.feedback.read_text()) if args.feedback.exists() else []
+    unique_feedback = {}
+    for row in feedback_rows:
+        unique_feedback[(row.get("user", ""), norm(row.get("query", "")), row.get("film_id", ""))] = row
+    feedback = list(unique_feedback.values())
     queries = sorted(args.queries.glob("*.json"))
     output = {"held_out": args.held_out, "training_members": [u for u in args.members if u != args.held_out],
               "systems": {name: [] for name in ("m2", "personal", "shared")}, "missing_qrels": [],
@@ -105,6 +120,7 @@ def main():
         query_id = query_file.stem
         template = json.loads(query_file.read_text())
         query = norm(template.get("query", ""))
+        template["query"] = query
         rows = [r for r in feedback if norm(r.get("query", "")) == query]
         personal = [r for r in rows if r.get("user") == args.held_out]
         training = [r for r in rows if r.get("user") in output["training_members"]]
@@ -120,10 +136,11 @@ def main():
                      if len(choices) >= 3 and choices.count("like") / len(choices) >= 0.70]
         personal_like = [r["film_id"] for r in personal if r.get("vote") == "like"]
         personal_dislike = [r["film_id"] for r in personal if r.get("vote") == "dislike"]
+        liked_terms = terms_for_films(args.solr_url, args.core, personal_like, template["query"])
+        disliked_terms = terms_for_films(args.solr_url, args.core, personal_dislike, template["query"])
         systems_boosts = {
             "m2": [],
-            "personal": [f"text:{quote(t)}^1.5" for t in terms_for_films(args.solr_url, args.core, personal_like, template["query"])]
-                        + [f"text:{quote(t)}^-1.0" for t in terms_for_films(args.solr_url, args.core, personal_dislike, template["query"])],
+            "personal": [f"text:{quote(t)}^1.5" for t in liked_terms],
             "shared": [f"film_imdb_id:{quote(fid)}^2.0" for fid in consensus],
         }
         qrels = read_qrels(args.qrels, args.held_out, query_id)
@@ -133,7 +150,10 @@ def main():
         relevant = [fid for fid in qrels if fid not in excluded]
         for system, boosts in systems_boosts.items():
             docs = ranking(solr(args.solr_url, args.core, query_request(template, boosts)))
-            ranked = [fid for fid in docs if fid not in excluded][:30]
+            if system == "personal":
+                docs = downrank_disliked(docs, disliked_terms)
+            ranked = [doc["film_imdb_id"] for doc in docs
+                      if doc.get("film_imdb_id") and doc["film_imdb_id"] not in excluded][:30]
             result = metrics(ranked, relevant)
             output["systems"][system].append({"query": query_id, "metrics": result,
                                                "feedback_movies_excluded": len(excluded),
