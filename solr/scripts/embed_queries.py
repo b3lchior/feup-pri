@@ -1,78 +1,39 @@
 #!/usr/bin/env python3
-"""Turn keyword query files into kNN queries for the semantic cores.
+"""Turn the lexical query files into knn query files, with the same sentence and filters.
 
-Reads every Solr JSON request of ``--src``, encodes its query text with the
-model used for the documents, and writes a request with the same file name to
-``--out``. The fields, filters, grouping and number of rows are kept; the
-keyword scoring parameters (defType, qf, pf, mm...) do not apply to vectors and
-are dropped.
-
-The same files work for both semantic cores. Solr groups the nearest vectors by
-film, so each film is ranked by its best review, chunk or plot.
+The vector is written into each file, so query_solr.py, evaluate.sh and pool_sheet.py
+work on the semantic cores without changes.
 """
-
 import argparse
+import glob
 import json
 from pathlib import Path
 
-
-def semantic_request(request, vector, field, top_k):
-    """Return the request with its keyword query replaced by a kNN query."""
-    values = ", ".join(str(round(float(value), 6)) for value in vector)
-    params = {
-        name: value
-        for name, value in request.get("params", {}).items()
-        if name == "rows" or name.split(".")[0] == "group"
-    }
-    return {
-        **request,
-        "query": f"{{!knn f={field} topK={top_k}}}[{values}]",
-        "params": params,
-    }
-
-
-def main():
-    parser = argparse.ArgumentParser(
-        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
-    )
-    parser.add_argument("--src", type=Path, required=True, help="folder with the keyword queries")
-    parser.add_argument("--out", type=Path, required=True, help="folder for the kNN queries")
-    parser.add_argument(
-        "--model",
-        default="sentence-transformers/all-MiniLM-L6-v2",
-        help="must be the model given to embed_docs.py",
-    )
-    parser.add_argument("--device", default=None, help="cpu, cuda or mps (default: automatic)")
-    parser.add_argument("--field", default="vector", help="vector field of the semantic cores")
-    parser.add_argument(
-        "--top-k",
-        type=int,
-        default=1000,
-        help="nearest vectors to retrieve before grouping by film; too few gives fewer films than rows",
-    )
-    args = parser.parse_args()
-
-    if args.top_k <= 0:
-        parser.error("--top-k must be positive")
-    paths = sorted(args.src.glob("*.json"))
-    if not paths:
-        parser.error(f"No query files in {args.src}")
-
-    try:
-        from sentence_transformers import SentenceTransformer
-    except ImportError:
-        parser.error("Install sentence-transformers before running this script")
-
-    requests = [json.loads(path.read_text(encoding="utf-8")) for path in paths]
-    model = SentenceTransformer(args.model, device=args.device)
-    vectors = model.encode([request["query"] for request in requests], normalize_embeddings=True)
-
-    args.out.mkdir(parents=True, exist_ok=True)
-    for path, request, vector in zip(paths, requests, vectors):
-        semantic = semantic_request(request, vector, args.field, args.top_k)
-        (args.out / path.name).write_text(json.dumps(semantic, indent=4) + "\n", encoding="utf-8")
-        print(f"{path.name}: {request['query']}")
-
+FIELDS = ("id, film_imdb_id, film_title, film_year, film_tomatometer, film_audience_score, "
+          "film_imdb_rating, perspective, source, chunk_no, score")
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--src", type=Path, default=Path("queries/improved"))
+    parser.add_argument("--out", type=Path, default=Path("queries/semantic"))
+    parser.add_argument("--model", default="sentence-transformers/all-MiniLM-L6-v2")
+    parser.add_argument("--topk", type=int, default=1000, help="nearest vectors before grouping by film")
+    args = parser.parse_args()
+
+    from sentence_transformers import SentenceTransformer
+    model = SentenceTransformer(args.model)
+    args.out.mkdir(parents=True, exist_ok=True)
+
+    for query_file in sorted(glob.glob(args.src.joinpath("*.json").as_posix())):
+        lexical = json.load(open(query_file))
+        vector = model.encode(lexical["query"], normalize_embeddings=True).tolist()
+        request = {
+            "query": f"{{!knn f=vector topK={args.topk}}}[" + ",".join(f"{x:.6f}" for x in vector) + "]",
+            "fields": FIELDS,
+            "filter": lexical.get("filter", []),
+            # query_text is ignored by Solr; it keeps the sentence readable in the file
+            "params": {"group": "true", "group.field": "film_imdb_id", "group.main": "true", "rows": "30",
+                       "query_text": lexical["query"]},
+        }
+        Path(args.out, Path(query_file).name).write_text(json.dumps(request, indent=2))
+        print(f"{Path(query_file).stem}: {lexical['query']}")
