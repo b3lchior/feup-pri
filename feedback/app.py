@@ -22,6 +22,16 @@ SOLR_CORE = os.environ.get("SOLR_CORE", "reviews_improved")
 STOP = set("a an and are as at be been but by can for from had has have he her hers him his i if in into is it its me my of on or our she that the their them then there they this to too us was we were what when where which who will with you your film movie review reviews about although critics audience audiences liked dislike".split())
 TOKEN = re.compile(r"[a-z][a-z']{2,}")
 
+# Document signals a search can opt into, with the functions evaluated in
+# solr/scripts/make_signal_queries.py. The gap is computed here from the two film
+# scores (the same value as film_score_gap), so the M2 core is enough.
+# The review rating is stored in a field called "score", hence field(score).
+SIGNALS = {
+    "audience_gap": {"filter": "{!frange l=25}sub(film_audience_score,film_tomatometer)"},
+    "rating_mixed": {"boost": "if(exists(field(score)),sub(1.25,abs(sub(field(score),0.5))),1)"},
+    "rating_low": {"boost": "if(exists(field(score)),sub(1.25,mul(0.5,field(score))),1)"},
+}
+
 
 def load_film_catalog():
     catalog = {}
@@ -163,6 +173,9 @@ def search(payload):
     user = str(payload.get("user", "Guest")).strip() or "Guest"
     if not query:
         raise ValueError("Enter a search description first.")
+    signal = str(payload.get("signal") or "").strip()
+    if signal and signal not in SIGNALS:
+        raise ValueError("Unknown document signal.")
     feedback = load_feedback()
     normalized = query.lower()
     personal = [r for r in feedback if r.get("user") == user and r.get("query", "").lower() == normalized]
@@ -197,6 +210,11 @@ def search(payload):
     }
     if boosts:
         params["params"]["bq"] = boosts
+    if signal:
+        if "filter" in SIGNALS[signal]:
+            params["filter"].append(SIGNALS[signal]["filter"])
+        if "boost" in SIGNALS[signal]:
+            params["params"]["boost"] = SIGNALS[signal]["boost"]
     result = solr(params)
     poster_paths = load_posters()
     highlights = result.get("highlighting", {})
@@ -227,9 +245,15 @@ def search(payload):
         doc["film_duration"] = film.get("duration_minutes")
         doc["film_genres"] = doc.get("film_genres") or film.get("genres", [])
         doc["review_excerpt"] = "".join(part["text"] for part in doc["review_parts"])
-    return {"results": docs, "feedback_count": len(personal), "personal_terms": liked_terms + disliked_terms,
+    if boosts:
+        message = "Ranking includes your feedback and qualifying shared consensus."
+    elif signal:
+        message = "M2 eDisMax ranking with a document signal."
+    else:
+        message = "Baseline M2 eDisMax ranking. Add feedback to personalize later searches."
+    return {"results": docs, "signal": signal, "feedback_count": len(personal), "personal_terms": liked_terms + disliked_terms,
             "consensus_count": len(consensus), "active_users": len({r.get("user") for r in feedback}),
-            "message": "Ranking includes your feedback and qualifying shared consensus." if boosts else "Baseline M2 eDisMax ranking. Add feedback to personalize later searches."}
+            "message": message}
 
 
 class Handler(BaseHTTPRequestHandler):
