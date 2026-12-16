@@ -61,3 +61,5 @@ evaluate:
 	./evaluate.sh queries/baseline qrels $(IMPROVED_CORE) results/analysis_only
 	./evaluate.sh queries/improved qrels $(IMPROVED_CORE) results/improved
 	./scripts/compare.py results/baseline results/analysis_only results/improved
+
+include m3.mk
