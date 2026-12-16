@@ -121,12 +121,13 @@ def feedback_key(row):
     return (row.get("user", ""), row.get("query", "").strip().lower(), row.get("film_id", ""))
 
 
-def terms_for_films(ids):
+def terms_for_films(ids, query):
     counts = Counter()
     for film_id in ids:
         try:
-            data = solr({"query": "*:*", "filter": [f"film_imdb_id:{quote_solr(film_id)}", "language:en"],
-                         "fields": "text", "params": {"rows": 5, "sort": "score desc"}})
+            data = solr({"query": query, "filter": [f"film_imdb_id:{quote_solr(film_id)}", "language:en"],
+                         "fields": "text", "params": {"defType": "edismax", "qf": "text summary^2 quote^2 film_plot_summary",
+                                                           "rows": 5, "sort": "score desc"}})
             docs = data.get("response", {}).get("docs", [])
             for doc in docs:
                 for term in TOKEN.findall(doc.get("text", "").lower()):
@@ -168,8 +169,8 @@ def search(payload):
     personal = [r for r in feedback if r.get("user") == user and r.get("query", "").lower() == normalized]
     liked = [r["film_id"] for r in personal if r.get("vote") == "like"]
     disliked = [r["film_id"] for r in personal if r.get("vote") == "dislike"]
-    liked_terms = terms_for_films(liked)
-    disliked_terms = terms_for_films(disliked)
+    liked_terms = terms_for_films(liked, query)
+    disliked_terms = terms_for_films(disliked, query)
 
     votes = defaultdict(list)
     for row in feedback:

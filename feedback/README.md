@@ -40,4 +40,19 @@ The lookup uses the IMDb IDs to find matching TMDB movies and saves only poster 
 - Film results show the poster alongside the film synopsis, an audience review summary when available, genres, ratings and directors. Query words are highlighted in the synopsis, and Solr highlights matches from review text, review summaries or critic quotes so the page can show which review field matched; they are not a complete explanation of the ranking score. Expanding a review leaves the highlighted matching excerpt visible above the full text.
 - When `feedback/posters.json` exists, result cards show matching TMDB posters and keep the green artwork as a fallback.
 
-This is an experimental interface and local prototype, not an evaluation harness. The feedback store is ignored by Git. The four profiles are labels rather than accounts.
+This is an experimental local prototype. The feedback store is ignored by Git. The four profiles are labels rather than accounts, so use them as study participants' separate profiles on a trusted local machine.
+
+## Evaluate feedback (four-member holdout)
+
+Collect real likes/dislikes through the interface first. The evaluation uses the feedback from three profiles to build the shared signal, then evaluates the fourth profile. Run it once per held-out profile so every member gets a per-user result:
+
+```sh
+python3 solr/scripts/evaluate_feedback.py --held-out Catarina
+python3 solr/scripts/evaluate_feedback.py --held-out Sara
+python3 solr/scripts/evaluate_feedback.py --held-out João
+python3 solr/scripts/evaluate_feedback.py --held-out Tiago
+```
+
+The script compares the M2 improved ranking, that member's personal feedback, and consensus from the other three profiles. Terms from liked/disliked films are taken from the five query-matching English reviews with the highest Solr scores. It uses each member's relevance judgements from `data/judging/personal_qrels/<profile>/<query-id>.txt`, with one relevant IMDb film ID per line. For example, put the held-out member's judgements for query `0001` in `data/judging/personal_qrels/Catarina/0001.txt`. These should be independent relevance assessments, not copied from the like/dislike votes. The script excludes all films already voted on for that query from both the ranking and the metric's relevant set, to avoid scoring on feedback used to build a ranking. MAP is the mean AP across queries; P@10 and R@30 are also reported. Per-query output and the macro average are written to a profile-specific `data/judging/feedback_results_<profile>.json` file (ignored local data).
+
+The shared threshold counts votes from distinct profile/film/query records in the feedback store; each profile can cast only one current vote per film and query. With three training profiles, a shared film normally needs all three to like it to reach 70%. Record how many profiles and votes contributed when discussing results; four profiles make this a preliminary experiment, not broad evidence.
