@@ -14,7 +14,7 @@ SEMANTIC_CORES := semantic_whole semantic_chunks
 
 .PHONY: all up schema populate improved improved-schema down clean trec_eval requirements pool pool-rerank evaluate rerank-timing \
 	semantic-cores embed index-semantic semantic-queries evaluate-semantic pool-semantic \
-	final-runs final-evaluate final-sheet final-apply evaluate-feedback
+	final-runs final-evaluate final-sheet final-apply evaluate-feedback m3-figures
 
 all: up schema populate
 
@@ -120,6 +120,10 @@ final-sheet:
 
 final-apply:
 	./scripts/apply_judgments.py
+
+# Offline: draws the M3 figures of the report into ../documents/m3/latex/figs/ from the saved runs
+m3-figures:
+	./scripts/plot_m3_figures.py
 
 # Relevance feedback (feedback/app.py) over the improved M2 setup, each member held out in turn, scored on the
 # shared labels in qrels/. Needs Solr with the improved core. Member names are paired with their file names.

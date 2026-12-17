@@ -742,33 +742,15 @@ Every setup is compared on the five information needs, with the 30 films it retu
 The judgements of Section~\ref{sec:eval} were extended with the films that the new setups returned, in the same way: binary relevance per film, judged by a member of the group from the film's plot summary and its best matching reviews, with no automatic judge. Tiago judged the new films of the document-signal runs and Sara those of the semantic runs. A final round collected every film that any compared setup puts in its top 30 and that nobody had judged: 60 films, 26 of them relevant, judged by João from a sheet that also showed the passage that the semantic search found. The group then reviewed the labels. Where Tiago's and Sara's labels for a film disagreed, the group decided: \emph{Children of Men} was removed from Q4. Films that match a need only partly were decided one by one: \emph{Justice League} (Q1) and \emph{Stalker} (Q3) stay relevant, \emph{The Da Vinci Code} (Q1) does not. \emph{Little Miss Sunshine} was removed from Q1, because critics and audiences both gave it 91. The final labels hold 232 relevant films (56, 37, 47, 52 and 40 for Q1--Q5), against 114 in the first round; Q1 grew most, because the gap filter returns many relevant films that no lexical setup found. No compared setup has an unjudged film in its top 30, except the variant that applies the gap filter to every need. We report MAP, P@10, R@30 and nDCG@10~\cite{jarvelin2002}, which rewards relevant films at the top of the first ten, all computed by \texttt{trec_eval}.
 
 \subsection{Comparison of Setups}
-Table~\ref{tab:m3} compares every setup, Figure~\ref{fig:finalpr} plots their precision-recall curves and Table~\ref{tab:rn} lists the relevance of each one's first ten films. The final system is the best on every metric: against the improved setup, MAP rises by 53\% (0.187 to 0.286), P@10 from 0.54 to 0.70 and nDCG@10 from 0.56 to 0.73.
+Figure~\ref{fig:m3comparison} compares every setup, Figure~\ref{fig:finalpr} plots the precision-recall curves of the main ones and Figure~\ref{fig:rn} shows the relevance of each one's first ten films. The final system is the best on every metric: against the improved setup, MAP rises by 53\% (0.187 to 0.286), P@10 from 0.54 to 0.70, R@30 from 0.304 to 0.391 and nDCG@10 from 0.56 to 0.73.
 
-\begin{table}[t]
+\begin{figure*}[t]
   \centering
-  \caption{Mean effectiveness of every setup over the five needs (232 relevant films). The best value of each metric is in bold.}
-  \label{tab:m3}
-  \small
-  \begin{tabularx}{\columnwidth}{Xcccc}
-    \toprule
-    Setup & MAP & P@10 & R@30 & nDCG@10 \\
-    \midrule
-    Baseline & 0.104 & 0.50 & 0.186 & 0.485 \\
-    Analysis only & 0.160 & 0.46 & 0.278 & 0.492 \\
-    Improved (lexical) & 0.187 & 0.54 & 0.304 & 0.559 \\
-    \midrule
-    Bi-encoder re-ranking & 0.173 & 0.52 & 0.304 & 0.491 \\
-    Cross-encoder re-ranking & 0.193 & 0.58 & 0.304 & 0.607 \\
-    Cross-encoder, 100 films & 0.203 & 0.54 & 0.315 & 0.584 \\
-    Semantic, whole reviews & 0.083 & 0.36 & 0.191 & 0.391 \\
-    Semantic, review chunks & 0.126 & 0.42 & 0.243 & 0.450 \\
-    Improved + gap filter on Q1 & 0.264 & 0.64 & 0.372 & 0.673 \\
-    Fusion (improved + chunks) & 0.212 & 0.58 & 0.326 & 0.601 \\
-    \midrule
-    \textbf{Final} (fusion + gap filter on Q1) & \textbf{0.286} & \textbf{0.70} & \textbf{0.391} & \textbf{0.727} \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
+  \includegraphics[width=\textwidth]{figs/m3_comparison.pdf}
+  \caption{Mean MAP, P@10 and nDCG@10 of every setup over the five needs (232 relevant films), coloured by the idea each setup tests. The vertical line marks the improved lexical setup.}
+  \label{fig:m3comparison}
+  \Description{Three panels of horizontal bars, one row per setup. The final system has the longest bar in every panel: MAP 0.286, P@10 0.70, nDCG@10 0.727, against 0.187, 0.54 and 0.559 for the improved setup. The improved setup with the gap filter is second (MAP 0.264). The semantic setups alone and the bi-encoder are below the improved line; the cross-encoder setups are just above it.}
+\end{figure*}
 
 \begin{figure*}[t]
   \centering
@@ -778,24 +760,13 @@ Table~\ref{tab:m3} compares every setup, Figure~\ref{fig:finalpr} plots their pr
   \Description{Six panels of stepped precision-recall curves for six setups. The final system's curve is the highest in the mean panel and far above the others in Q1; in Q4 and Q5 the fused and final curves coincide and lie above the improved one.}
 \end{figure*}
 
-\begin{table*}[t]
+\begin{figure*}[t]
   \centering
-  \caption{Relevance of the first ten films of each setup: R relevant, N not relevant. The number is P@10.}
-  \label{tab:rn}
-  \small
-  \begin{tabular}{lccccc}
-    \toprule
-    Setup & Q1 & Q2 & Q3 & Q4 & Q5 \\
-    \midrule
-    Baseline & \texttt{NNRNNNNRNN} 0.2 & \texttt{NRRRRNNRNR} 0.6 & \texttt{NNRRRRRNRN} 0.6 & \texttt{NRNRRRNRNN} 0.5 & \texttt{RRRRNRNRNN} 0.6 \\
-    Improved & \texttt{NNRRRNRNRN} 0.5 & \texttt{RNRRNRRRNR} 0.7 & \texttt{RRRNRRNRRR} 0.8 & \texttt{NRNNRNNRNN} 0.3 & \texttt{RRRNNNNNNR} 0.4 \\
-    Cross-encoder & \texttt{NRNRRRNNRN} 0.5 & \texttt{RRRNRNNRNN} 0.5 & \texttt{RRNRNNRRRR} 0.7 & \texttt{NRRRNRRNRN} 0.6 & \texttt{RRNRNRNNRR} 0.6 \\
-    Semantic chunks & \texttt{RNNNRRRNRR} 0.6 & \texttt{RNRNNRNRNR} 0.5 & \texttt{RNNNRNNNRN} 0.3 & \texttt{RRNRNRRNNN} 0.5 & \texttt{NNNNNRNNRN} 0.2 \\
-    Fusion & \texttt{NRNNNNNRRN} 0.3 & \texttt{RRRRNNNRRN} 0.6 & \texttt{NRNRRRNRRR} 0.7 & \texttt{RRRNRNRRNR} 0.7 & \texttt{RRNRNRRRNN} 0.6 \\
-    Final & \texttt{RRRNRRRRRR} 0.9 & \texttt{RRRRNNNRRN} 0.6 & \texttt{NRNRRRNRRR} 0.7 & \texttt{RRRNRNRRNR} 0.7 & \texttt{RRNRNRRRNN} 0.6 \\
-    \bottomrule
-  \end{tabular}
-\end{table*}
+  \includegraphics[width=\textwidth]{figs/m3_rn.pdf}
+  \caption{Relevance of the first ten films of the main setups for each need: R relevant (blue), N not relevant (gray), from rank 1 on the left to rank 10. The number on the right of each row is P@10.}
+  \label{fig:rn}
+  \Description{Five grids, one per need, with six rows (baseline, improved, cross-encoder, semantic chunks, fusion, final) of ten cells. The final system's Q1 row is RRRNRRRRRR (P@10 0.9) against NNRRRNRNRN (0.5) for the improved setup; in Q4 the fused and final rows are RRRNRNRRNR (0.7) against 0.3 for the improved setup.}
+\end{figure*}
 
 \textbf{Re-ranking.} The cross-encoder improves the improved setup slightly (MAP 0.193, P@10 0.58), gaining on Q4 and Q5 and losing precision on Q2 and Q3; re-ranking 100 films raises MAP to 0.203 but brings P@10 back to 0.54. The bi-encoder, which reads each review alone, loses (MAP 0.173).
 
@@ -803,87 +774,47 @@ Table~\ref{tab:m3} compares every setup, Figure~\ref{fig:finalpr} plots their pr
 
 \subsection{Ablation Study}
 \label{sec:ablation}
-Table~\ref{tab:ablation} removes each part of the final system, and Table~\ref{tab:perneed} shows where each part helps.
+Figure~\ref{fig:ablation} adds each part of the final system to the improved setup, need by need. Without semantic search the final system loses 0.022 of MAP (0.264), without the gap filter 0.074 (0.212), and without both it is the improved setup (0.187).
 
-\begin{table}[t]
+\begin{figure*}[t]
   \centering
-  \caption{Ablation of the final system.}
-  \label{tab:ablation}
-  \small
-  \begin{tabularx}{\columnwidth}{Xcccc}
-    \toprule
-    Setup & MAP & P@10 & R@30 & nDCG@10 \\
-    \midrule
-    Final & \textbf{0.286} & \textbf{0.70} & \textbf{0.391} & \textbf{0.727} \\
-    without semantic search & 0.264 & 0.64 & 0.372 & 0.673 \\
-    without the gap filter & 0.212 & 0.58 & 0.326 & 0.601 \\
-    without both (improved) & 0.187 & 0.54 & 0.304 & 0.559 \\
-    without the lexical list & 0.160 & 0.44 & 0.287 & 0.478 \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
+  \includegraphics[width=\textwidth]{figs/m3_ablation.pdf}
+  \caption{Ablation of the final system: AP and P@10 per need, and their means (All), as the gap filter on Q1 and semantic search are added to the improved setup, alone and together.}
+  \label{fig:ablation}
+  \Description{Two grouped bar charts with four bars per need. The gap filter raises only Q1 (AP from 0.067 to 0.451). Semantic search raises Q2, Q4 and Q5 and lowers Q1 and Q3 slightly. Together they give the highest mean: MAP 0.286 and P@10 0.70, against 0.187 and 0.54 for the improved setup, 0.264 and 0.64 with the gap filter alone, and 0.212 and 0.58 with semantic search alone.}
+\end{figure*}
 
-\begin{table}[t]
-  \centering
-  \caption{AP / P@10 per need as the two parts of the final system are added to the improved setup.}
-  \label{tab:perneed}
-  \footnotesize
-  \setlength{\tabcolsep}{3pt}
-  \begin{tabular}{lccccc}
-    \toprule
-    Setup & Q1 & Q2 & Q3 & Q4 & Q5 \\
-    \midrule
-    Improved & .067/.5 & .243/.7 & \textbf{.317}/\textbf{.8} & .117/.3 & .190/.4 \\
-    + gap filter & \textbf{.451}/\textbf{1.0} & .243/\textbf{.7} & \textbf{.317}/\textbf{.8} & .117/.3 & .190/.4 \\
-    + semantic & .047/.3 & \textbf{.271}/.6 & .299/.7 & \textbf{.207}/\textbf{.7} & \textbf{.235}/\textbf{.6} \\
-    Final (both) & .420/.9 & \textbf{.271}/.6 & .299/.7 & \textbf{.207}/\textbf{.7} & \textbf{.235}/\textbf{.6} \\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\textbf{The gap filter gives the larger gain, all of it on Q1}, where AP rises from 0.047 to 0.420 and nine of the first ten films are relevant; the other needs do not use it. \textbf{Semantic search adds 0.022 to MAP, 0.06 to P@10 and 0.05 to nDCG@10}, but not on every need. Q4 and Q5 gain the most (P@10 from 0.3 to 0.7 and from 0.4 to 0.6). A likely reason is that reviews describe confusion, or a hostile setting, in many words that the query does not contain: \emph{Alien}, which no lexical setup placed in its top 30, enters the top ten of Q5 through a critic's line about ``a mood of genuine isolation and dread'', without the words \emph{hostile} or \emph{environment}. Q3 loses a little: the need joins two aspects, and the phrase boosts of the lexical request reward reviews that mention both, while the vector of a passage does not require both. On Q2, AP rises but P@10 falls by one film. \textbf{The lexical list is essential}: without it, MAP is 0.160.
+\textbf{The gap filter gives the larger gain, all of it on Q1}, where AP rises from 0.047 to 0.420 and nine of the first ten films are relevant; the other needs do not use it. \textbf{Semantic search adds 0.022 to MAP, 0.06 to P@10 and 0.05 to nDCG@10}, but not on every need. Q4 and Q5 gain the most (P@10 from 0.3 to 0.7 and from 0.4 to 0.6). A likely reason is that reviews describe confusion, or a hostile setting, in many words that the query does not contain: \emph{Alien}, which no lexical setup placed in its top 30, enters the top ten of Q5 through a critic's line about ``a mood of genuine isolation and dread'', without the words \emph{hostile} or \emph{environment}. Q3 loses a little: the need joins two aspects, and the phrase boosts of the lexical request reward reviews that mention both, while the vector of a passage does not require both. On Q2, AP rises but P@10 falls by one film. \textbf{The lexical list is essential}: without it (semantic chunks with the gap filter, Figure~\ref{fig:m3comparison}), MAP is 0.160.
 
 \subsection{Variants and Individual Ideas}
 \label{sec:variants}
-Table~\ref{tab:variants} changes one choice of the final system at a time. \textbf{Fusion weight.} With equal weights, MAP drops to 0.251; any lexical weight from 2 to 6 gives about the same MAP (0.283--0.286, Table~\ref{tab:sweep} in the appendix), and weight 2 is the best on MAP and P@10. \textbf{Chunks} beat whole reviews in fusion too (0.286 against 0.269). \textbf{The cross-encoder adds nothing} inside the final system (MAP 0.286 either way, P@10 0.68 against 0.70), and costs a model call per query; it was trained on web search questions, not on opinions. \textbf{The gap filter must stay specific to the need}: applied to every need, it removes most relevant films of Q2--Q5 (MAP 0.126). As a boost instead of a filter, the gap gives MAP 0.193--0.203, and the quality, rating and sentiment signals 0.176--0.194, against 0.187 without a signal (Table~\ref{tab:signals} in the appendix); only the rating raises P@10, to 0.60.
+Figures~\ref{fig:sweep} and~\ref{fig:variants} change one choice of the final system at a time. \textbf{Fusion weight.} With equal weights, MAP drops to 0.251; any lexical weight from 2 to 6 gives about the same MAP (0.283--0.286), and weight 2 is the best on MAP and P@10. \textbf{Chunks} beat whole reviews in fusion too (0.286 against 0.269). \textbf{The cross-encoder adds nothing} inside the final system (MAP 0.286 either way, P@10 0.68 against 0.70), and costs a model call per query; it was trained on web search questions, not on opinions. \textbf{The gap filter must stay specific to the need}: applied to every need, it removes most relevant films of Q2--Q5 (MAP 0.126). As a boost instead of a filter, the gap gives MAP 0.193--0.203, and the quality, rating and sentiment signals 0.176--0.194, against 0.187 without a signal (Figure~\ref{fig:signals} in the appendix); only the rating raises P@10, to 0.60.
 
-\begin{table}[t]
+\begin{figure}[t]
   \centering
-  \caption{Variants of the final system. The gap filter on every need leaves 74 unjudged films in the top 30s (15 in the top 10s), counted as not relevant.}
-  \label{tab:variants}
-  \small
-  \begin{tabularx}{\columnwidth}{Xcc}
-    \toprule
-    Variant & MAP & P@10 \\
-    \midrule
-    Final (weights 2 and 1, chunks) & \textbf{0.286} & \textbf{0.70} \\
-    equal weights (1 and 1) & 0.251 & 0.62 \\
-    whole reviews instead of chunks & 0.269 & 0.64 \\
-    cross-encoder on the lexical top 30 first & \textbf{0.286} & 0.68 \\
-    gap filter on every need & 0.126 & 0.42 \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
+  \includegraphics[width=\columnwidth]{figs/m3_sweep.pdf}
+  \caption{MAP and P@10 of the final system by the weight of the lexical list in fusion (the semantic list has weight 1).}
+  \label{fig:sweep}
+  \Description{Two line charts over lexical weights 1, 1.5, 2, 3, 4, 6 and 10. MAP rises from 0.251 at weight 1 to 0.286 at weight 2, stays between 0.283 and 0.284 up to weight 6 and falls to 0.273 at 10. P@10 peaks at 0.70 at weight 2.}
+\end{figure}
 
-\textbf{Relevance feedback} was evaluated on the improved lexical setup, on which it acts, with the 99 votes that the four members cast in the interface. Each member is held out in turn: their votes drive the personal run, and the votes of the other three the shared run. The held-out member's voted films are removed from every run and from the relevant films, so that a vote cannot count as a found film. Personal relevance labels were not collected, so the runs are scored with the shared labels: they show whether feedback finds films relevant to the need, not to the person. Table~\ref{tab:feedback} gives the means over the four members. The personal feedback of the interface lowers MAP from 0.181 to 0.110, and the two halves of it, run alone, show why: the liked terms change little, and the disliked-term penalty causes the whole drop. The terms taken from disliked films are mostly common words (\emph{not}, \emph{one}, \emph{all}, \emph{just}), so the penalty lowers almost every review, longer ones most, since they contain more of these words, and it brings 38 to 58 unjudged films per member into the top 30s. Even if every unjudged film in the top tens were relevant, its P@10 would only reach 0.54, about that of the setup without feedback. The shared consensus helps slightly (MAP 0.187), mostly on Q5. Feedback stays in the interface, where a user can see its effect, but not in the final system; taking distinctive terms rather than frequent ones is the obvious fix.
-
-\begin{table}[t]
+\begin{figure}[t]
   \centering
-  \caption{Relevance feedback on the improved setup: means over the four held-out members, scored with the shared labels.}
-  \label{tab:feedback}
-  \small
-  \begin{tabularx}{\columnwidth}{Xccc}
-    \toprule
-    Run & MAP & P@10 & R@30 \\
-    \midrule
-    No feedback & 0.181 & 0.535 & \textbf{0.313} \\
-    Personal feedback (interface) & 0.110 & 0.375 & 0.215 \\
-    \quad liked-term boosts only & 0.177 & \textbf{0.540} & 0.306 \\
-    \quad disliked-term penalty only & 0.111 & 0.385 & 0.210 \\
-    Shared consensus of the other three & \textbf{0.187} & \textbf{0.540} & 0.302 \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
+  \includegraphics[width=\columnwidth]{figs/m3_variants.pdf}
+  \caption{Variants of the final system, each changing one choice. *The gap filter on every need leaves 74 unjudged films in the top 30s (15 in the top 10s), counted as not relevant.}
+  \label{fig:variants}
+  \Description{Horizontal bars of MAP and P@10. Final 0.286 and 0.70; equal weights 0.251 and 0.62; whole reviews 0.269 and 0.64; cross-encoder first 0.286 and 0.68; gap filter on every need 0.126 and 0.42.}
+\end{figure}
+
+\textbf{Relevance feedback} was evaluated on the improved lexical setup, on which it acts, with the 99 votes that the four members cast in the interface. Each member is held out in turn: their votes drive the personal run, and the votes of the other three the shared run. The held-out member's voted films are removed from every run and from the relevant films, so that a vote cannot count as a found film. Personal relevance labels were not collected, so the runs are scored with the shared labels: they show whether feedback finds films relevant to the need, not to the person. Figure~\ref{fig:feedback} gives the means over the four members. The personal feedback of the interface lowers MAP from 0.181 to 0.110, and the two halves of it, run alone, show why: the liked terms change little, and the disliked-term penalty causes the whole drop. The terms taken from disliked films are mostly common words (\emph{not}, \emph{one}, \emph{all}, \emph{just}), so the penalty lowers almost every review, longer ones most, since they contain more of these words, and it brings 38 to 58 unjudged films per member into the top 30s. Even if every unjudged film in the top tens were relevant, its P@10 would only reach 0.54, about that of the setup without feedback. The shared consensus helps slightly (MAP 0.187), mostly on Q5. Feedback stays in the interface, where a user can see its effect, but not in the final system; taking distinctive terms rather than frequent ones is the obvious fix.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figs/m3_feedback.pdf}
+  \caption{Relevance feedback on the improved setup: MAP and P@10, means over the four held-out members, scored with the shared labels. The vertical line marks the run without feedback.}
+  \label{fig:feedback}
+  \Description{Horizontal bars. No feedback: MAP 0.181, P@10 0.535. Personal feedback: 0.110 and 0.375. Liked-term boosts only: 0.177 and 0.540. Disliked-term penalty only: 0.111 and 0.385. Shared consensus: 0.187 and 0.540.}
+\end{figure}
 
 \subsection{Discussion}
 \label{sec:discussion}
@@ -940,62 +871,13 @@ After its first version we made the pipeline reproducible across machines and in
   \includegraphics[width=\columnwidth]{figs/table_perspectives.pdf}
 \end{table}
 
-\begin{table}[H]
+\begin{figure}[H]
   \centering
-  \caption{Weight of the lexical list in the final system (semantic list weight 1).}
-  \label{tab:sweep}
-  \small
-  \begin{tabularx}{\columnwidth}{Xcccc}
-    \toprule
-    Lexical weight & MAP & P@10 & R@30 & nDCG@10 \\
-    \midrule
-    1 & 0.251 & 0.62 & 0.363 & 0.651 \\
-    1.5 & 0.278 & 0.66 & 0.389 & 0.692 \\
-    \textbf{2 (final)} & \textbf{0.286} & \textbf{0.70} & 0.391 & \textbf{0.727} \\
-    3 & 0.283 & 0.68 & 0.391 & 0.713 \\
-    4 & 0.284 & 0.68 & 0.391 & 0.723 \\
-    6 & 0.283 & 0.64 & \textbf{0.392} & 0.691 \\
-    10 & 0.273 & 0.66 & 0.382 & 0.692 \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
-
-\begin{table}[H]
-  \centering
-  \caption{Document signals on the improved requests with collapsing (Section~\ref{sec:signals}). ``All'' applies the signal to every need; otherwise the gap applies to Q1, rating and sentiment to Q1, Q3 and Q4, and the quality signals to every need. The gap filter on every need leaves 64 unjudged films in the top 30s.}
-  \label{tab:signals}
-  \small
-  \begin{tabularx}{\columnwidth}{Xcccc}
-    \toprule
-    Setup & MAP & P@10 & R@30 & nDCG@10 \\
-    \midrule
-    No signal (collapse) & 0.187 & 0.54 & 0.304 & 0.559 \\
-    \midrule
-    Gap, multiplicative boost & 0.193 & 0.58 & 0.307 & 0.597 \\
-    Gap, additive (\texttt{bf}) & 0.203 & 0.58 & 0.325 & 0.594 \\
-    Gap, boost query (\texttt{bq}) & 0.198 & 0.58 & 0.322 & 0.589 \\
-    Gap, filter (\texttt{frange}) & \textbf{0.264} & \textbf{0.64} & \textbf{0.372} & \textbf{0.673} \\
-    Gap, re-ranking (\texttt{rerank}) & 0.193 & 0.58 & 0.307 & 0.597 \\
-    Gap, boost, all & 0.180 & 0.52 & 0.310 & 0.510 \\
-    Gap, \texttt{bf}, all & 0.205 & 0.54 & 0.332 & 0.559 \\
-    Gap, \texttt{bq}, all & 0.193 & 0.58 & 0.319 & 0.585 \\
-    Gap, filter, all & 0.128 & 0.40 & 0.168 & 0.450 \\
-    Gap, re-ranking, all & 0.180 & 0.52 & 0.310 & 0.510 \\
-    \midrule
-    Quality: full text & 0.188 & 0.54 & 0.304 & 0.559 \\
-    Quality: top critic & 0.194 & 0.52 & 0.314 & 0.550 \\
-    Quality: length & 0.187 & 0.54 & 0.300 & 0.561 \\
-    Quality: the three & 0.194 & 0.52 & 0.310 & 0.551 \\
-    Quality: the three, \texttt{bq} and \texttt{bf} & 0.193 & 0.52 & 0.311 & 0.546 \\
-    Quality: at least 50 words & 0.188 & 0.54 & 0.304 & 0.559 \\
-    \midrule
-    Rating & 0.187 & 0.60 & 0.300 & 0.596 \\
-    Rating, all & 0.185 & 0.60 & 0.298 & 0.596 \\
-    Sentiment & 0.185 & 0.54 & 0.308 & 0.529 \\
-    Sentiment, all & 0.176 & 0.52 & 0.296 & 0.539 \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
+  \includegraphics[width=\columnwidth]{figs/m3_signals.pdf}
+  \caption{Document signals on the improved requests with collapsing (Section~\ref{sec:signals}). ``Every need'' applies the signal to all five needs; otherwise the gap applies to Q1, rating and sentiment to Q1, Q3 and Q4, and the quality signals to every need. The vertical line marks the requests without a signal. *Leaves 64 unjudged films in the top 30s.}
+  \label{fig:signals}
+  \Description{Horizontal bars of MAP and P@10 for 21 setups. Only the gap filter on Q1 stands out (MAP 0.264, P@10 0.64); the gap boosts give 0.193 to 0.205, the quality, rating and sentiment signals 0.176 to 0.194, against 0.187 without a signal; the gap filter on every need falls to 0.128.}
+\end{figure}
 
 \clearpage
 \onecolumn

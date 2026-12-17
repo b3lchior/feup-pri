@@ -111,6 +111,7 @@ make final-runs      # needs Solr, the semantic embeddings (EMB=...) and the mod
 make final-sheet     # writes ../data/judging/m3_final.md: labels to confirm and films not judged yet
 make final-apply     # reads the ticked sheet into qrels/ and judged/, and records it in judgements_m3_final.csv
 make final-evaluate  # offline: scores every setup, writes results/final/ and refreshes the older results
+make m3-figures      # offline: draws the M3 figures of the report into ../documents/m3/latex/figs/
 ```
 
 `results/final/` holds `summary.md` (main comparison, ablation, variants, fusion weight sweep, per-query AP), `rn_sequences.md` (relevant or not, top 10 of every query), `precision_recall.png` and `discussion.md`.
