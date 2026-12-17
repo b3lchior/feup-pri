@@ -1,6 +1,6 @@
 # Relevance feedback evaluation
 
-Labels: pooled M2 qrels (exploratory). Each member is held out in turn. M2 is the improved setup without feedback; Personal adds the held-out member's votes as on the site (boosts for terms of the liked films, a penalty for reviews with terms of the disliked films), and the two runs after it keep only one of those parts; Shared boosts the films the other three members agree on (at least 3 votes, 70% likes) and down-ranks the ones they agree to dislike. The held-out member's voted films are removed from every run and from the relevant films. AP is computed on the top 30, as trec_eval -M 30.
+Labels: shared labels (qrels/). Each member is held out in turn. M2 is the improved setup without feedback; Personal adds the held-out member's votes as on the site (boosts for terms of the liked films, a penalty for reviews with terms of the disliked films), and the two runs after it keep only one of those parts; Shared boosts the films the other three members agree on (at least 3 votes, 70% likes) and down-ranks the ones they agree to dislike. The held-out member's voted films are removed from every run and from the relevant films. AP is computed on the top 30, as trec_eval -M 30.
 
 ## AP / P@10 / R@30 per held-out member
 

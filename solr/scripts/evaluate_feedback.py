@@ -134,7 +134,7 @@ def main():
         unique_feedback[(row.get("user", ""), norm(row.get("query", "")), row.get("film_id", ""))] = row
     feedback = list(unique_feedback.values())
     queries = sorted(args.queries.glob("*.json"))
-    output = {"held_out": args.held_out, "qrels_mode": "pooled M2 qrels (exploratory)" if args.pooled_qrels else "per-user qrels",
+    output = {"held_out": args.held_out, "qrels_mode": f"shared labels ({args.qrels}/)" if args.pooled_qrels else "per-user qrels",
               "training_members": [u for u in args.members if u != args.held_out],
               "systems": {name: [] for name in ("m2", "personal", "personal_likes", "personal_dislikes", "shared")}, "missing_qrels": [],
               "excluded_feedback_films": {}, "training_feedback_films": {}}

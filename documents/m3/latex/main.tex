@@ -288,6 +288,20 @@
     url = {https://developer.themoviedb.org/docs},
     note = {This product uses the TMDB API but is not endorsed or certified by TMDB. Accessed 2026-12-15}
   }
+  @inproceedings{dai2019maxp,
+    author = {Zhuyun Dai and Jamie Callan},
+    title = {Deeper Text Understanding for {IR} with Contextual Neural Language Modeling},
+    booktitle = {Proceedings of the 42nd International ACM SIGIR Conference on Research and Development in Information Retrieval},
+    pages = {985--988},
+    year = {2019}
+  }
+  @misc{solrfunctions,
+    author = {{Apache Software Foundation}},
+    title = {Apache Solr Reference Guide: Function Queries},
+    year = {2026},
+    url = {https://solr.apache.org/guide/solr/latest/query-guide/function-queries.html},
+    note = {Accessed 2026-12-17}
+  }
 \end{filecontents*}
 
 \documentclass[sigconf]{acmart}
@@ -348,7 +362,7 @@
 \begin{document}
 
 \begin{abstract}
-  Star ratings show whether a film was liked, not why, and audiences and critics often disagree. Film reviews fill that gap. PRevIews is a search system that finds films through what their reviews say and contrasts general audiences with professional critics. We link audience reviews from the IMDb Spoiler Dataset to critic reviews from Rotten Tomatoes through Wikidata, recover the full text of 56,838 critic reviews from the critics' websites and add film metadata and Wikipedia articles, which gives a collection of 1,493 films and 438,629 reviews. Audiences rate films 5.2 points higher than critics on average, and 188 films at least 25 points higher (34 the other way). We index the reviews with Apache Solr and rank each film by its best-matching review. A lexical setup with English stemming, a hand-crafted stopword list, field weights, phrase boosts and a minimum match raises mean average precision (MAP) from 0.104 to 0.187 over a baseline on five information needs, but it misses reviews that use other words than the query and cannot express a disagreement between audiences and critics. Our hypothesis is that combining keyword and semantic matching, and filtering on the audience--critic score gap when a need asks for it, finds more relevant films. Each member explored one idea: neural re-ranking, semantic search over review passages, document signals and relevance feedback. The final system fuses the lexical ranking with semantic search over 1.28 million review passages by reciprocal rank fusion and applies the score-gap filter to the need about disagreement. Judged by the group on 232 relevant films, it reaches a MAP of 0.286 and a precision at 10 of 0.70, against 0.187 and 0.54 for the lexical setup. An ablation study shows that the gap filter gives the larger gain, all of it on one need, and that semantic search helps most on needs expressed in many different words.
+  PRevIews is a search system that finds films by what their reviews say, and keeps audience and critic reviews apart. We linked audience reviews from the IMDb Spoiler Dataset to Rotten Tomatoes critic reviews through Wikidata, scraped the full text of 56,838 critic reviews from the critics' websites, and added film metadata and Wikipedia articles, for 1,493 films and 438,629 reviews. Audiences rate films 5.2 points higher than critics on average, and 188 films at least 25 points higher. We indexed the reviews in Apache Solr and rank each film by its best review. Our improved keyword setup, with stemming, our own stopword list, field weights, phrase boosts and a minimum match, raised mean average precision (MAP) from 0.104 to 0.187 over a baseline on five information needs. It still missed reviews worded differently from the query, and it could not express a disagreement between audiences and critics. Each of us then tried one idea: semantic search over review passages, neural re-ranking, document signals or relevance feedback. The final system fuses keyword and semantic search and, for the disagreement need, filters on the gap between the audience and critic scores. On the same needs, judged by us, it reaches a MAP of 0.286 and a precision at 10 of 0.70, against 0.187 and 0.54. The gap filter gives most of the gain, on one need, and semantic search helps most where reviews describe a need in many different words.
 \end{abstract}
 
 \keywords{Information Retrieval, Film Reviews, Critics and Audiences, Data Integration, Web Scraping, Wikidata, Wikipedia, Exploratory Analysis, Apache Solr, Semantic Search, Neural Re-ranking, Reciprocal Rank Fusion, Relevance Feedback, Retrieval Evaluation}
@@ -368,7 +382,7 @@
 \section{Introduction}
 Ratings show whether viewers liked a film, but reviews explain why, and audiences and critics often disagree. Yet film search relies on titles, genres and ratings, and the review data is scattered across sources with different identifiers, short critic quotes and noisy files.
 
-We propose PRevIews, a search system that finds films through what their reviews say, distinguishing audiences from critics. This report describes the whole system, built in three stages. First, the data: we link IMDb audience reviews to Rotten Tomatoes critic reviews through Wikidata, add Wikipedia articles and full critic texts scraped from the critics' websites, then clean, sample and analyse the result (Sections~\ref{sec:datasets} to~\ref{sec:tasks}). The collection has 1,493 films and 438,629 reviews; audiences rate films 5.2 points higher on average, and 188 films at least 25 points above critics (34 the other way). Second, lexical search: we index the reviews in Apache Solr with a baseline and an improved setup (Section~\ref{sec:ir}) and compare them on five information needs with manual relevance judgements (Section~\ref{sec:eval}). Third, the improvements (Section~\ref{sec:m3}). Lexical matching missed reviews that use other words than the query and could not express a disagreement between audiences and critics, so we tested the hypothesis that keyword and semantic matching combined, with a filter on the audience--critic score gap for the need that asks for it, find more relevant films. Each member of the group explored one idea, and the final system combines those that helped. Section~\ref{sec:m3eval} evaluates every setup on the same, extended judgements, with an ablation study, and Section~\ref{sec:conclusions} concludes. The appendix (Section~\ref{sec:improvements}) lists the changes made to the pipeline since its first version and gives further tables. Our contributions are a reproducible pipeline, the resulting collection and its analysis, a search system that fuses lexical and semantic search, with a web interface, and its evaluation.
+We propose PRevIews, a search system that finds films through what their reviews say, distinguishing audiences from critics. This report describes the whole system, built in three stages. First, the data: we link IMDb audience reviews to Rotten Tomatoes critic reviews through Wikidata, add Wikipedia articles and full critic texts scraped from the critics' websites, then clean, sample and analyze the result (Sections~\ref{sec:datasets} to~\ref{sec:tasks}). The collection has 1,493 films and 438,629 reviews; audiences rate films 5.2 points higher on average, and 188 films at least 25 points above critics (34 the other way). Second, lexical search: we index the reviews in Apache Solr with a baseline and an improved setup (Section~\ref{sec:ir}) and compare them on five information needs with manual relevance judgments (Section~\ref{sec:eval}). Third, the improvements (Section~\ref{sec:m3}). Lexical matching missed reviews that use other words than the query and could not express a disagreement between audiences and critics, so we tested the hypothesis that keyword and semantic matching combined, with a filter on the audience--critic score gap for the need that asks for it, find more relevant films. Each member of the group explored one idea, and all of them are evaluated on the same, extended judgments. Section~\ref{sec:final} presents the final system, which combines those that helped, with an ablation study and its interface, and Section~\ref{sec:conclusions} concludes. The appendix (Section~\ref{sec:improvements}) lists the changes made to the pipeline since its first version and gives further tables. Our contributions are a reproducible pipeline, the resulting collection and its analysis, a search system that fuses lexical and semantic search, with a web interface, and its evaluation.
 
 \section{Dataset Review and Selection}
 \label{sec:datasets}
@@ -396,7 +410,7 @@ Some alternatives were discarded. The Rotten Tomatoes dataset by Leone~\cite{leo
 
 \section{Selection of Suitable Subsets}
 \label{sec:subsets}
-The full sources hold about 1.9 million reviews, most of them about films outside our scope. The collection is restricted to the films of the IMDb Spoiler Dataset: of its 1,572 films, 1,515 link to a Rotten Tomatoes film through Wikidata (many in IMDb are not actually films but tv shows and some have no matching ID between them), 1,509 of these have a titled Rotten Tomatoes page, and \textbf{1,493} keep at least one critic review after cleaning. Wikipedia articles are downloaded for the 1,510 linked films; 1,492 of the final films have one.
+The full sources hold about 1.9 million reviews, most of them about films outside our scope. The collection is restricted to the films of the IMDb Spoiler Dataset: of its 1,572 films, 1,515 link to a Rotten Tomatoes film through Wikidata (many IMDb entries are TV series rather than films, and some have no matching identifier), 1,509 of these have a titled Rotten Tomatoes page, and \textbf{1,493} keep at least one critic review after cleaning. Wikipedia articles are downloaded for the 1,510 linked films; 1,492 of the final films have one.
 
 Even for these films, the collection would hold 757,712 reviews without limits. Popular films such as blockbusters would dominate, and the raw files need a large amount of memory, which would also slow down later tasks. We decided to cap the reviews \textbf{per film and per source} at 200 (Table~\ref{tab:cap}). Within a capped film, reviews are chosen at random with a fixed seed, keeping the original mix of opinions.
 
@@ -422,17 +436,17 @@ Rotten Tomatoes only provides short quotes, median 21 words, against a median of
 \section{Data Authority and Quality Assessment}
 \textbf{Authority.} IMDb is the largest public film-review community, and the IMDb Spoiler Dataset was collected from it for research, in a single stable version; its reviews are self-selected and stop in 2018. Rotten Tomatoes only lists reviews from approved critics and publications, but Clapper is a third-party scrape, so its license is the uploader's own declaration. Wikidata is community-curated and openly licensed, but changes over time, so results depend on the query date. Wikipedia is written by its community under editorial policies (neutral point of view, verifiable sources); its articles change continuously, so the revision ID of each one is stored. The scraped full reviews are original, copyrighted articles: they are used only for research within the project and are not redistributed.
 
-\textbf{Quality.} We profiled every raw file with an inspection step that reports, for each column, the missing values, distinct values and most frequent values. The main issues are summarised below; the full list is in Table~\ref{tab:quality} (appendix).
+\textbf{Quality.} We profiled every raw file with an inspection step that reports, for each column, the missing values, distinct values and most frequent values. The main issues are summarized below; the full list is in Table~\ref{tab:quality} (appendix).
 \begin{itemize}[leftmargin=*]
   \item \textbf{Duplicates and empty texts:} 12,394 duplicate and 69,225 empty Rotten Tomatoes reviews, and 429 IMDb reviews repeating another review of the same film. Duplicates are exact matches (identical rows, or same film and text after decoding HTML), not similarity-based.
   \item \textbf{Placeholders:} quotes such as ``Parental Content Review'' or ``Click to read review'' that are not reviews.
   \item \textbf{Misleading dates:} 48,083 reviews are dated \texttt{2000-01-01} (set to unknown), and critic dates are when the review was \textit{added} to Rotten Tomatoes, so they are not used for ranking.
   \item \textbf{Inconsistent formats:} critic scores in 1,701 formats (\texttt{3/5}, \texttt{B+}\ldots), HTML codes such as \texttt{\&\#44;} in quotes, IMDb dates written in words and durations such as \texttt{1h 44min}.
-  \item \textbf{Spoilers and critic opinions in Wikipedia:} articles tell the plot, ending included, and many summarise the critics' reception, so they are kept only in the film documents.
+  \item \textbf{Spoilers and critic opinions in Wikipedia:} articles tell the plot, ending included, and many summarize the critics' reception, so they are kept only in the film documents.
 \end{itemize}
 
 \section{Data Processing Pipeline}
-The whole collection and preparation process was designed as a \textbf{reproducible and modular pipeline} (Figure~\ref{fig:pipeline}).  It is implemented in \texttt{Python} with the \texttt{pandas}~\cite{mckinney2010} and \texttt{trafilatura}~\cite{barbaresi2021} libraries, and a \texttt{makefile} automates every step. The stages run in a straight line, each one a \texttt{make} target with its own module and output folder. Downloads need no credentials and happen only once, failed or cut-off downloads are deleted instead of being mistaken for finished files. All Python packages are pinned to the versions we ran.
+The whole collection and preparation process was designed as a \textbf{reproducible and modular pipeline} (Figure~\ref{fig:pipeline}). It is implemented in \texttt{Python} with the \texttt{pandas}~\cite{mckinney2010} and \texttt{trafilatura}~\cite{barbaresi2021} libraries, and a \texttt{makefile} automates every step. The stages run in a straight line, each one a \texttt{make} target with its own module and output folder. Downloads need no credentials and happen only once; failed or cut-off downloads are deleted instead of being mistaken for finished files. All Python packages are pinned to the versions we ran.
 
 \begin{figure}[t]
   \centering
@@ -443,26 +457,26 @@ The whole collection and preparation process was designed as a \textbf{reproduci
 \end{figure}
 
 \subsection{Collection}
-Collection is done by the \texttt{makefile} and one small module: the Kaggle datasets are downloaded with \texttt{curl} from Kaggle's public endpoint, pinned to their versions, and unzipped into \texttt{data/raw}. The links come from a SPARQL Protocol and RDF Query Language (SPARQL) query to the Wikidata Query Service, which keeps items with an IMDb title ID and a Rotten Tomatoes movie ID. The query reads every Rotten Tomatoes ID, not only the current one, because Clapper still uses some IDs that Wikidata now marks as outdated. It takes 8--16 seconds; asking for the films' titles or their Wikipedia articles in the same query pushed it past Wikidata's 60-second limit, so the Wikipedia titles are fetched separately from the Wikidata API by dedicated script\footnote{\texttt{data_wikipedia_titles.py}}.
+Collection is done by the \texttt{makefile} and one small module: the Kaggle datasets are downloaded with \texttt{curl} from Kaggle's public endpoint, pinned to their versions, and unzipped into \texttt{data/raw}. The links come from a SPARQL Protocol and RDF Query Language (SPARQL) query to the Wikidata Query Service, which keeps items with an IMDb title ID and a Rotten Tomatoes movie ID. The query reads every Rotten Tomatoes ID, not only the current one, because Clapper still uses some IDs that Wikidata now marks as outdated. It takes 8--16 seconds; asking for the films' titles or their Wikipedia articles in the same query pushed it past Wikidata's 60-second limit, so the Wikipedia titles are fetched separately from the Wikidata API by a dedicated script\footnote{\texttt{data_wikipedia_titles.py}}.
 
 \subsection{Linking}
-Linking \footnote{\texttt{data_link.py}} runs \textbf{before} cleaning, because identifiers must be fixed before films can be matched, and restricting the data to our films first means later stages process only their reviews. It (1) removes the stray \texttt{/} from two IMDb IDs and the \texttt{m/} prefix from Rotten Tomatoes IDs; (2) keeps a link only if the IMDb film is one of ours and its Rotten Tomatoes page exists in Clapper with a title; (3) attaches the IMDb ID to the matching critic reviews and film rows; and (4) adds each film's Wikipedia title. The links are one-to-one and the IMDb review identifiers match the film identifiers exactly.
+Linking\footnote{\texttt{data_link.py}} runs \textbf{before} cleaning, because identifiers must be fixed before films can be matched, and restricting the data to our films first means later stages process only their reviews. It (1) removes the stray \texttt{/} from two IMDb IDs and the \texttt{m/} prefix from Rotten Tomatoes IDs; (2) keeps a link only if the IMDb film is one of ours and its Rotten Tomatoes page exists in Clapper with a title; (3) attaches the IMDb ID to the matching critic reviews and film rows; and (4) adds each film's Wikipedia title. The links are one-to-one and the IMDb review identifiers match the film identifiers exactly.
 
 \subsection{Wikipedia Articles}
-The Wikipedia module \footnote{\texttt{data_wikipedia.py}} downloads the English Wikipedia article of every linked film through the MediaWiki API, as plain text, with its address, page ID and revision ID, following redirects to renamed articles. Articles are stored only in the film documents, with their section headings, so that spoiler-heavy (plot) or critic-opinion (reception) sections can be excluded at indexing time. They are not indexed or used in the evaluation.
+The Wikipedia module\footnote{\texttt{data_wikipedia.py}} downloads the English Wikipedia article of every linked film through the MediaWiki API, as plain text, with its address, page ID and revision ID, following redirects to renamed articles. Articles are stored only in the film documents, with their section headings, so that spoiler-heavy (plot) or critic-opinion (reception) sections can be excluded at indexing time. They are not indexed or used in the evaluation.
 
 \subsection{Full-Text Scraping}
 \label{sec:scraping}
-The scraper \footnote{\texttt{data_scrape.py}} reads the linked critic reviews and follows each review's link to the critic's website. It waits at least 2 seconds between requests to the same site, skips sites asking for more than 60 seconds. Each of its 32 workers crawls a whole site, so a slow site only occupies its own worker, and the article text is extracted with \texttt{trafilatura}. A page counts as a full review only if it has at least 150 words of article and contains 6 consecutive words of the quote (an exact phrase match, not a Jaccard score), which rejects homepages and redirects. The crawl ran for about 10 hours and recovered \textbf{56,838 full reviews} (Table~\ref{tab:crawl}, appendix).
+The scraper\footnote{\texttt{data_scrape.py}} reads the linked critic reviews and follows each review's link to the critic's website. It waits at least 2 seconds between requests to the same site and skips sites that ask for a longer wait than 60 seconds. Each of its 32 workers crawls a whole site, so a slow site only occupies its own worker, and the article text is extracted with \texttt{trafilatura}. A page counts as a full review only if it has at least 150 words of article and contains 6 consecutive words of the quote (an exact phrase match, not a Jaccard score), which rejects homepages and redirects. The crawl ran for about 10 hours and recovered \textbf{56,838 full reviews} (Table~\ref{tab:crawl}, appendix).
 
 \subsection{Cleaning}
-The cleaning module \footnote{\texttt{data_clean.py}} decodes HTML codes, removes duplicates, empty texts and placeholders, removes the ``[Full review in Spanish]'' tags of translated quotes and detects the \texttt{language} of every review, sets fake dates to unknown, converts fractions and letter grades into a 0--1 \texttt{score}, converts IMDb dates to \texttt{YYYY-MM-DD} and durations to minutes, and splits genres, directors and writers into lists. Scraped pages are attached as full texts only if their quote check passes, also after decoding HTML codes, with leftover layout borders removed.
+The cleaning module\footnote{\texttt{data_clean.py}} decodes HTML codes, removes duplicates, empty texts and placeholders, removes the ``[Full review in Spanish]'' tags of translated quotes and detects the \texttt{language} of every review, sets fake dates to unknown, converts fractions and letter grades into a 0--1 \texttt{score}, converts IMDb dates to \texttt{YYYY-MM-DD} and durations to minutes, and splits genres, directors and writers into lists. Scraped pages are attached as full texts only if their quote check passes, also after decoding HTML codes, with leftover layout borders removed.
 
 \subsection{Sampling}
-The sampling module \footnote{\texttt{data_sample.py}} applies the selection of Section~\ref{sec:subsets}: it keeps the 1,493 films with both perspectives and at most 200 reviews per film and source, preserving each film's mix of opinions and taking critic reviews with a full text first.
+The sampling module\footnote{\texttt{data_sample.py}} applies the selection of Section~\ref{sec:subsets}: it keeps the 1,493 films with both perspectives and at most 200 reviews per film and source, preserving each film's mix of opinions and taking critic reviews with a full text first.
 
 \subsection{Document Building}
-The merge module \footnote{\texttt{data_merge.py}} renames every field, chooses each critic review's text (the full review when there is one, otherwise the quote), copies the main film details into each review, and writes \texttt{reviews.jsonl} (438,629 documents) and \texttt{films.jsonl} (1,493 documents, with their Wikipedia articles), the final product of the pipeline.
+The merge module\footnote{\texttt{data_merge.py}} renames every field, chooses each critic review's text (the full review when there is one, otherwise the quote), copies the main film details into each review, and writes \texttt{reviews.jsonl} (438,629 documents) and \texttt{films.jsonl} (1,493 documents, with their Wikipedia articles), the final product of the pipeline.
 
 \section{Conceptual Domain Model}
 Figure~\ref{fig:uml} shows the conceptual model of the collection. Its central entity is the \textbf{review}, an abstract class that is always about one \textbf{movie} and written by one \textbf{reviewer}. Table~\ref{tab:entities} in the appendix lists the entities and the sources of their content.
@@ -477,17 +491,17 @@ Figure~\ref{fig:uml} shows the conceptual model of the collection. Its central e
 
 \section{Exploratory Analysis and Collection Characterization}
 \label{sec:eda}
-The final collection holds 1,493 films and 438,629 review documents, with 121.8 million words of review text. The films were released between 1921 and 2018 (median 2003), most of them in the 1990s--2010s, and the most common genres are Drama (754), Comedy (504) and Action (420). The figures below are produced by the last stage of the pipeline \footnote{\texttt{data_analysis.py}}.
+The final collection holds 1,493 films and 438,629 review documents, with 121.8 million words of review text. The films were released between 1921 and 2018 (median 2003), most of them in the 1990s--2010s, and the most common genres are Drama (754), Comedy (504) and Action (420). The figures below are produced by the last stage of the pipeline\footnote{\texttt{data_analysis.py}}.
 
 \textbf{Critics versus audiences.} Comparing each film's Tomatometer with its audience score (Figure~\ref{fig:gap}), audiences rate films 5.2 points higher on average, and large disagreements are mostly one-sided: audiences rate \textbf{188 films at least 25 points higher} than critics, while critics do so for only 34. The largest gaps are \textit{Grandma's Boy} (Tomatometer 15, audience 85), \textit{Drop Dead Fred} (11 vs.\ 77) and \textit{The Boondock Saints} (27 vs.\ 91), which are exactly the films of our first information need.
 
-\textbf{Review text.} Critic full texts (median 738 words) are about four times longer than audience reviews (186), while the quotes are very short (20), so retrieval will need length normalization~\cite{manning2008}; the 590 critic texts over 5,000 words are mostly pages covering several films (Figure~\ref{fig:lengths}, appendix). The two perspectives also use different words (Figure~\ref{fig:words}): critic quotes favour genre and craft terms such as \textit{thriller}, \textit{filmmaking} and \textit{cinematic}, while audiences describe their own viewing with words such as \textit{movie}, \textit{watch}, \textit{think} and \textit{acting}.
+\textbf{Review text.} Critic full texts (median 738 words) are about four times longer than audience reviews (186), while the quotes are very short (20), so retrieval will need length normalization~\cite{manning2008}; the 590 critic texts over 5,000 words are mostly pages covering several films (Figure~\ref{fig:lengths}, appendix). The two perspectives also use different words (Figure~\ref{fig:words}): critic quotes favor genre and craft terms such as \textit{thriller}, \textit{filmmaking} and \textit{cinematic}, while audiences describe their own viewing with words such as \textit{movie}, \textit{watch}, \textit{think} and \textit{acting}.
 
 \begin{figure}[!ht]
   \centering
   \includegraphics[width=0.75\columnwidth]{figs/distinctive_words.pdf}
   \caption{Words most typical of critic quotes and of audience reviews (weighted log-odds z-score, critic quotes against a sample of audience reviews).}
-  \Description{Two bar charts: critic quotes favour genre and craft words such as thriller, filmmaking and cinematic; audience reviews favour personal viewing words such as movie, think, watch and acting.}
+  \Description{Two bar charts: critic quotes favor genre and craft words such as thriller, filmmaking and cinematic; audience reviews favor personal viewing words such as movie, think, watch and acting.}
   \label{fig:words}
 \end{figure}
 
@@ -510,7 +524,7 @@ The final collection holds 1,493 films and 438,629 review documents, with 121.8 
 \end{figure}
 
 \section{Definition and Characterization of Documents in the Final Collection}
-Each document is \textbf{one review}, critic or audience, carrying a copy of its film's main details, so that it can be searched, filtered and shown on its own; a separate file holds one document per film, including its Wikipedia article, which is not copied into the reviews. Every document has the following fields in Table~\ref{tab:fields}. We validated every document: all IDs are unique, no text is empty, scores and dates are well formed, every film has a title and both perspectives, and the film details in each review match the film file.
+Each document is \textbf{one review}, critic or audience, carrying a copy of its film's main details, so that it can be searched, filtered and shown on its own; a separate file holds one document per film, including its Wikipedia article, which is not copied into the reviews. Table~\ref{tab:fields} lists the fields of a review document. We validated every document: all IDs are unique, no text is empty, scores and dates are well formed, every film has a title and both perspectives, and the film details in each review match the film file.
 
 \begin{table}[H]
   \centering
@@ -642,7 +656,7 @@ For Q5, the same parameters lower P@10 from 0.60 to 0.40, while analysis only, w
 \label{sec:eval}
 We evaluate effectiveness, that is, how well the system finds the right films; query latency is not measured. The five information needs of Section~\ref{sec:tasks} (Q1--Q5) are run in three configurations (Section~\ref{sec:retrieval}): the baseline, the improved setup, and \emph{analysis only}, which runs the baseline requests on the improved index so that the effect of the index can be separated from that of the request parameters.
 
-\textbf{Relevance judgements.} Results are films, so relevance is judged per film, and the judgements are binary: a film is relevant or not relevant, with no graded scale. For each need we first judged the 30 films returned by the baseline, and then the films in the top 30 of the other two configurations that were not judged yet. The four members of the group judged the films returned by the baseline and the new films of the pool. Each film was shown with its plot summary and its two best matching reviews, with the query words highlighted. A film that no configuration returns is never shown and counts as not relevant, so recall is relative to the judged films; the relevant films of the whole collection are unknown. This first round found 114 relevant films. The pool grew with every setup of the last stage, which found many more relevant films, Q1 above all (Section~\ref{sec:judging}). To keep every number of this report comparable, the three configurations are scored here with the final labels, 232 relevant films (56, 37, 47, 52 and 40 for the five needs); since the runs are the same and more films count as relevant, AP and recall are lower than with the first labels, while P@10 does not change.
+\textbf{Relevance judgments.} Results are films, so relevance is judged per film, and the judgments are binary: a film is relevant or not relevant, with no graded scale. For each need we first judged the 30 films returned by the baseline, and then the films in the top 30 of the other two configurations that were not judged yet. The four members of the group judged the films returned by the baseline and the new films of the pool. Each film was shown with its plot summary and its two best matching reviews, with the query words highlighted. A film that no configuration returns is never shown and counts as not relevant, so recall is relative to the judged films; the relevant films of the whole collection are unknown. This first round found 114 relevant films. The pool grew with every setup of the last stage, which found many more relevant films, Q1 above all (Section~\ref{sec:judging}). To keep every number of this report comparable, the three configurations are scored here with the final labels, 232 relevant films (56, 37, 47, 52 and 40 for the five needs); since the runs are the same and more films count as relevant, AP and recall are lower than with the first labels, while P@10 does not change.
 
 \textbf{Metrics.} The results are scored with \texttt{trec_eval}~\cite{treceval}. Average Precision (AP) averages the precision at the rank of each relevant film:
 \[
@@ -686,157 +700,203 @@ where $R$ is the set of films judged relevant for the need, $P@k$ is the precisi
 
 \textbf{Q2, themes and atmosphere.} Both new configurations find 14 of the 37 relevant films in their top 30, against 9 for the baseline, and AP goes from 0.150 to 0.243 in both. Since the boosts change nothing, the gain seems to come from the index: stemming matches \emph{coping} with \emph{cope} and \emph{loved} with \emph{love}, and stopwords no longer count as matches. A theme like grief is spread over the whole review and has no fixed phrase for the boosts to reward, which may be why they do not help. The improved setup still has the best P@10 (0.70).
 
-\textbf{Q3, strengths and weaknesses.} This is the need where the improved setup does best: AP rises from 0.106 to 0.317 and P@10 from 0.60 to 0.80, and 19 of the 47 relevant films are in the top 30, against 9 for the baseline. The query has two linked parts, \emph{great acting} and \emph{slow pacing}, joined by \emph{but}, a word the stopword list keeps on purpose. The improved setup favours reviews whose title says both things in one line, which is what the phrase boosts reward (Section~\ref{sec:demo}). Stemming also makes \emph{pacing} and \emph{paced} the same term, but the index alone gives less than half of the gain in AP (+0.097 of +0.211).
+\textbf{Q3, strengths and weaknesses.} This is the need where the improved setup does best: AP rises from 0.106 to 0.317 and P@10 from 0.60 to 0.80, and 19 of the 47 relevant films are in the top 30, against 9 for the baseline. The query has two linked parts, \emph{great acting} and \emph{slow pacing}, joined by \emph{but}, a word the stopword list keeps on purpose. The improved setup favors reviews whose title says both things in one line, which is what the phrase boosts reward (Section~\ref{sec:demo}). Stemming also makes \emph{pacing} and \emph{paced} the same term, but the index alone gives less than half of the gain in AP (+0.097 of +0.211).
 
 \textbf{Q4, audience perspective.} The setups disagree here. The baseline has the better P@10 (0.50 against 0.30), but the new configurations do better further down the list: AP is 0.121 and 0.117 against 0.070, and 14 of the 52 relevant films are in their top 30, against 8. Stemming helps find reviews that say \emph{confused} or \emph{confusing}, but the top of the improved list is noisy. Its first result, \emph{Hannibal}, does not contain \emph{confusing} at all: after stopword removal the query has six terms, the minimum-match rule lets one of them be missing, and 15.2 of its 21.8 points come from the phrase boost for the generic pair \emph{audience found}. Restricting the search to audience reviews removes critic reviews but does not fix this.
 
 \textbf{Q5, plot and setting.} Here the improved requests do worse than analysis only (AP 0.190 against 0.221, P@10 0.40 against 0.70), although both find more relevant films than the baseline (13 and 14 of the 40, against 10). As Section~\ref{sec:demo} shows, the phrase boost rewards \emph{hostile environment} in any sense, and the minimum-match rule lets the films miss \emph{isolated}, the word that makes the need a physical setting. The plot summary, now searched, adds little. Searching it still makes sense for a need about the setting, but the word that carries the need should be required.
 
 \subsection{Overall Evaluation}
-Averaged over the five needs, the improved setup is the best: MAP is 0.187, against 0.160 with analysis only and 0.104 for the baseline, and R@30 is 0.304 against 0.278 and 0.186. P@10 tells a different story (0.54, 0.46 and 0.50) because the index alone finds more relevant films but places them lower: P@10 even falls on Q3 and Q4. The third configuration shows where the gain comes from. Two thirds of the MAP gain (0.056 of 0.083) come from the index, and the request parameters add the rest; they move P@10 up on Q1, Q2 and Q3, do nothing for Q4 and hurt Q5, where a phrase boost lets in films whose reviews use \emph{hostile environment} in another sense. Across the needs, the three configurations return 41, 61 and 68 of the 232 relevant films in their top 30. The curves in Figure~\ref{fig:pr} agree: the mean curve of the improved setup is the highest at almost every recall level, and the baseline reaches a recall of at most 0.25 on any need.
+Averaged over the five needs, the improved setup is the best: MAP is 0.187, against 0.160 with analysis only and 0.104 for the baseline, and R@30 is 0.304 against 0.278 and 0.186. P@10 behaves differently (0.54, 0.46 and 0.50), because the index alone finds more relevant films but places them lower: P@10 even falls on Q3 and Q4. The third configuration shows where the gain comes from. Two thirds of the MAP gain (0.056 of 0.083) come from the index, and the request parameters add the rest; they move P@10 up on Q1, Q2 and Q3, do nothing for Q4 and hurt Q5, where a phrase boost lets in films whose reviews use \emph{hostile environment} in another sense. Across the needs, the three configurations return 41, 61 and 68 of the 232 relevant films in their top 30. The curves in Figure~\ref{fig:pr} agree: the mean curve of the improved setup is the highest at almost every recall level, and the baseline reaches a recall of at most 0.25 on any need.
 
-Five needs and a pool of judged films are a small base, so these are only indications. Still, the failures point the same way: the word that carries a need should not be optional, phrase boosts should not reward generic pairs such as \emph{audience found}, a need that compares perspectives, like Q1, cannot be solved by matching words alone, and needs such as Q4 and Q5, which reviews express in many different words, need more than exact matching. These observations shaped the last stage of the project.
+Five needs and a pool of judged films are a small base, so these are only indications. Still, the failures point the same way: the word that carries a need should not be optional, phrase boosts should not reward generic pairs such as \emph{audience found}, a need that compares perspectives, like Q1, cannot be solved by matching words alone, and needs such as Q4 and Q5, which reviews express in many different words, need more than exact matching. These are the problems we worked on in the last stage.
 
 \section{Search System Improvements}
 \label{sec:m3}
-The evaluation of the lexical setups left three problems: reviews that express a need in other words than the query are missed (Q4, Q5), the disagreement of Q1 cannot be written as words to match, and the films are ranked by text alone. In the last stage each member of the group explored one idea against these problems, and the final system combines the ideas that helped.
+The lexical setup had two clear problems (Section~\ref{sec:eval}). It missed reviews that describe a need in other words, which hurt Q4 and Q5. And no wording of Q1 can say that audiences liked a film more than critics did. We tried four ideas against these problems: semantic search over review chunks, neural re-ranking, document signals and relevance feedback. Each one is described below together with its results, and Section~\ref{sec:final} combines the ones that worked.
 
 \subsection{Hypothesis}
 \label{sec:hypothesis}
-Keyword matching misses reviews that express a need in other words, and no wording of the query can express the audience--critic disagreement of Q1. We therefore expect that \textbf{combining keyword and semantic matching, and filtering on the score gap when a need is about that disagreement, finds more relevant films than keyword matching alone}. The first part should help the needs about a theme, an experience or a setting (Q2, Q4, Q5); the second only Q1. Neural re-ranking and relevance feedback are alternatives to semantic search for the first part, and document signals for the second.
+We expected that combining keyword and semantic matching, and filtering on the gap between the audience and critic scores when a need is about that gap, would find more relevant films than keyword matching alone. Semantic matching should help the needs about a theme, an experience or a setting (Q2, Q4, Q5), and the filter only Q1. Re-ranking and relevance feedback were alternatives for the first part, and the other document signals for the second.
 
-\subsection{Neural Re-ranking}
-\label{sec:rerank}
-\emph{Explored by João Belchior.} A neural model that reads the query and a review can judge their match better than BM25, but it is too slow to score every review, so it re-orders the films that the improved setup returns~\cite{nogueira2019}. Solr returns the top 30 films, each with its three best reviews; each review becomes one text, the audience headline or the critic quote followed by the review. A \textbf{cross-encoder}, \texttt{ms-marco-MiniLM-L-6-v2}~\cite{crossencodermodel}, trained on the MS MARCO passage ranking data~\cite{bajaj2016}, reads each query--review pair together and scores it (at most 512 tokens per pair). A \textbf{bi-encoder}, \texttt{all-MiniLM-L6-v2}~\cite{reimers2019, minilmmodel}, embeds the query and each review separately and compares them by cosine similarity (at most 256 tokens per review). A film's score is that of its best review, and the films are sorted by it. A third setup re-ranks the top 100 films instead of 30. The models run in Python outside Solr, because Solr's re-ranking query parsers~\cite{solrrerank} cannot call a cross-encoder. Re-ordering the same 30 films needs no new judgements; the 100-film setup brings new films into the top 30, which were judged.
-
-\subsection{Semantic Search}
-\label{sec:semantic}
-\emph{Explored by Sara García.} Semantic search compares meanings instead of words: the query and the reviews are mapped to vectors by the same neural model, and the reviews whose vectors are nearest to the query's are returned. We use \texttt{all-MiniLM-L6-v2}~\cite{minilmmodel}, a Sentence-BERT model~\cite{reimers2019} distilled from a larger transformer~\cite{wang2020}, which maps a text to a normalised vector of 384 dimensions. Each audience review is encoded with its headline, each critic review with its full text or quote, and each film's plot summary is encoded too. The model reads at most 256 word pieces, so a long review is cut. We built two indexes: \textbf{whole reviews}, one vector per review or plot (440,122 vectors), and \textbf{review chunks}, windows of 150 words taken every 100 words, at most 20 per review, so every part of a long review is searchable (1,277,467 vectors, 1,730 of them from plot summaries). Both are Solr cores with a \texttt{DenseVectorField} compared by cosine similarity and searched by an HNSW graph~\cite{malkov2020} through Solr's \texttt{knn} query parser~\cite{solrknn}. The query sentence is encoded at search time; the filters are those of the improved requests (English only, audience reviews for Q4), and each film is ranked by its nearest vector. HNSW search is approximate; the evaluated runs use an exact search over the same vectors, whose top 30 agrees with Solr's on 149 of the 150 films.
-
-\subsection{Document Signals}
-\label{sec:signals}
-\emph{Explored by Tiago Yin.} The documents hold numbers that the text ranking ignores. Two signals were added to the review documents by a new pipeline stage: \texttt{film_score_gap}, the audience score minus the Tomatometer, and \texttt{review_sentiment}, the mean VADER~\cite{hutto2014} score of the review's sentences, scaled from 0 to 1 (the score of a whole long text saturates). Existing fields give three quality signals (full text rather than a quote, a top critic, a longer review) and the review's rating. The signals act through Solr's query parsers on the improved requests, with collapsing~\cite{solrcollapse} instead of grouping, because Solr ignores re-ranking in grouped requests. The gap was applied in five ways: a multiplicative boost, an additive function (\texttt{bf}), a boost query (\texttt{bq}) for films with a large gap, a re-ranking of the top 200 films (\texttt{rerank}), and a filter, \texttt{\{!frange l=25\}sub(film_audience_score, film_tomatometer)}~\cite{solrparsers}, which keeps only the films whose audience score is at least 25 points above the Tomatometer. The threshold of 25 points comes from the exploratory analysis (Section~\ref{sec:eda}), not from tuning. The gap was applied to Q1 only, and also to every need as a check; quality signals were applied to every need, and rating and sentiment in the direction each need asks for: high for the audience reviews that defend a film in Q1, mixed for the praise and complaint of Q3, low for the complaint of Q4. Each boost factor stays within narrow bounds (0.51 to 1.70 for the gap), so a signal can reorder films whose text scores are close, but cannot lift a film whose reviews barely match.
-
-\subsection{Relevance Feedback}
-\label{sec:feedback}
-\emph{Explored by Catarina Guimarães.} In the web interface (Section~\ref{sec:interface}), each member has a profile and can mark a result as ``For me'' or ``Not for me''. The votes change later searches for the same query. In the spirit of Rocchio's method~\cite{rocchio1971}, up to four frequent terms of the best reviews of the liked films, not already in the query, receive a small boost; disliked films lose 90\% of their score, and every review loses 25\% of its score for each frequent term of the disliked films' reviews that it contains, down to 10\%. Votes are also shared: a film that at least three profiles voted on, with at least 70\% likes, receives a boost for everyone, and one with 70\% dislikes a penalty. Feedback changes the keyword list only.
-
-\subsection{Final System}
-\label{sec:final}
-The final system keeps the two ideas that helped (Section~\ref{sec:m3eval}). It fuses two lists of up to 200 films: the improved lexical request of Section~\ref{sec:retrieval} and semantic search over review chunks. BM25 scores and cosine similarities are on different scales, so the lists are combined by \textbf{reciprocal rank fusion}~\cite{cormack2009}, which uses only the ranks:
-\[
-  \mathrm{RRF}(f) = \sum_{i \in \{\mathrm{lex}, \mathrm{sem}\}} \frac{w_i}{k + r_i(f)},
-\]
-where $r_i(f)$ is the rank of film $f$ in list $i$ (a film missing from a list gets nothing from it), $k = 60$, as proposed by its authors, and the weights are $w_{\mathrm{lex}} = 2$ and $w_{\mathrm{sem}} = 1$. For Q1, both lists keep only the films that pass the 25-point gap filter. The cross-encoder, the other signals and relevance feedback are left out: they did not improve the fused ranking or the lexical one (Section~\ref{sec:variants}).
-
-\subsection{Search Interface}
-\label{sec:interface}
-A small Python web application serves the search page and sends requests to Solr. It runs the final system by default, and a menu switches to the keyword list alone. Two other menus choose whose reviews are searched (everyone, audiences or critics), in both lists, and a document signal: ``Audience liked it more than critics'' applies the gap filter, and two others favour reviews with mixed or low ratings. Each result shows the film's poster, from TMDB~\cite{tmdb}, its synopsis, genres, IMDb rating and directors, and the review that matched, with the query words highlighted by Solr~\cite{solrhighlight} and the full review behind a link; a film found only by semantic search shows the passage that matched. Each result also has the like and dislike buttons of Section~\ref{sec:feedback}. To answer in a few seconds, the interface asks Solr for the 5,000 nearest chunks and groups them by film itself, and it ranks the lexical list by collapsing instead of grouping, which returned the same 200 films in the same order for the five needs but in 0.1--0.8 seconds instead of 3--7. For the five needs it returns the same top 30 films as the evaluated final system, 148 of the 150 at the same rank. A search takes 1 to 7 seconds on a laptop with 8~GB of memory, the first one longer, while the model loads.
-
-\section{Evaluation of the Improvements}
-\label{sec:m3eval}
-Every setup is compared on the five information needs, with the 30 films it returns for each and the same labels.
-
-\subsection{Manual Evaluation Process}
+\subsection{Evaluation Process}
 \label{sec:judging}
-The judgements of Section~\ref{sec:eval} were extended with the films that the new setups returned, in the same way: binary relevance per film, judged by a member of the group from the film's plot summary and its best matching reviews, with no automatic judge. Tiago judged the new films of the document-signal runs and Sara those of the semantic runs. A final round collected every film that any compared setup puts in its top 30 and that nobody had judged: 60 films, 26 of them relevant, judged by João from a sheet that also showed the passage that the semantic search found. The group then reviewed the labels. Where Tiago's and Sara's labels for a film disagreed, the group decided: \emph{Children of Men} was removed from Q4. Films that match a need only partly were decided one by one: \emph{Justice League} (Q1) and \emph{Stalker} (Q3) stay relevant, \emph{The Da Vinci Code} (Q1) does not. \emph{Little Miss Sunshine} was removed from Q1, because critics and audiences both gave it 91. The final labels hold 232 relevant films (56, 37, 47, 52 and 40 for Q1--Q5), against 114 in the first round; Q1 grew most, because the gap filter returns many relevant films that no lexical setup found. No compared setup has an unjudged film in its top 30, except the variant that applies the gap filter to every need. We report MAP, P@10, R@30 and nDCG@10~\cite{jarvelin2002}, which rewards relevant films at the top of the first ten, all computed by \texttt{trec_eval}.
-
-\subsection{Comparison of Setups}
-Figure~\ref{fig:m3comparison} compares every setup, Figure~\ref{fig:finalpr} plots the precision-recall curves of the main ones and Figure~\ref{fig:rn} shows the relevance of each one's first ten films. The final system is the best on every metric: against the improved setup, MAP rises by 53\% (0.187 to 0.286), P@10 from 0.54 to 0.70, R@30 from 0.304 to 0.391 and nDCG@10 from 0.56 to 0.73.
+We compare each idea with keyword search, the improved setup of Section~\ref{sec:ir} (I in the tables). The new setups return films nobody had judged, and an unjudged film counts as not relevant, so we kept judging with the same rules: one judgment per film, made from the plot summary and the best matching reviews. We judged the new films of each idea as they came up, then every film still missing from the top 30 of a compared setup, and settled the doubtful cases together. \emph{Children of Men} left Q4, and \emph{Little Miss Sunshine} left Q1, since critics and audiences both gave it 91. We ended with 232 relevant films, twice as many as in the first round. Q1 grew the most, because the gap filter found relevant films that no lexical setup had returned. Every compared setup has its whole top 30 judged, except the gap filter applied to every need. Figure~\ref{fig:m3comparison} sums up every setup on MAP, P@10 and nDCG@10~\cite{jarvelin2002}, all from \texttt{trec_eval}, and Figure~\ref{fig:rn} in the appendix shows which of their first ten films are relevant.
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figs/m3_comparison.pdf}
-  \caption{Mean MAP, P@10 and nDCG@10 of every setup over the five needs (232 relevant films), coloured by the idea each setup tests. The vertical line marks the improved lexical setup.}
+  \caption{Mean MAP, P@10 and nDCG@10 of every setup over the five needs (232 relevant films), colored by the idea each setup tests. The vertical line marks keyword search (the improved setup).}
   \label{fig:m3comparison}
   \Description{Three panels of horizontal bars, one row per setup. The final system has the longest bar in every panel: MAP 0.286, P@10 0.70, nDCG@10 0.727, against 0.187, 0.54 and 0.559 for the improved setup. The improved setup with the gap filter is second (MAP 0.264). The semantic setups alone and the bi-encoder are below the improved line; the cross-encoder setups are just above it.}
 \end{figure*}
 
-\begin{figure*}[t]
+\subsection{Semantic Search}
+\label{sec:semantic}
+Semantic search compares meanings instead of words. A model turns the query and each review into a vector, and the reviews closest to the query come first. We used \texttt{all-MiniLM-L6-v2}~\cite{minilmmodel}, the small Sentence-BERT model~\cite{reimers2019,wang2020} from the course tutorial. One vector per review is the simple option, but the model only reads about the first 190 words, and critic full texts have a median of 738 (Section~\ref{sec:eda}). We wanted to know whether splitting reviews into chunks, each with its own vector, would find relevant films that whole-review vectors miss, so we built both indexes. The chunks are 150-word windows taken every 100 words, so any sentence of up to 50 words appears whole in one of them. A review keeps at most 20 chunks, because the longest critic texts are mostly pages about several films. That makes 1.28 million vectors, about three per review. Audience reviews keep their headline in front, since it often states the opinion. Both indexes are Solr cores with a \texttt{DenseVectorField} and an HNSW graph~\cite{malkov2020}, searched with the \texttt{knn} parser~\cite{solrknn} and the same filters as keyword search. Each film is ranked by its closest chunk, the maximum-passage rule~\cite{dai2019maxp}. HNSW search is approximate, so the evaluated runs use an exact search over the same vectors. The two agree on all but one of the 150 top-30 films.
+
+\begin{table}[htb]
   \centering
-  \includegraphics[width=0.85\textwidth]{figs/final_precision_recall.pdf}
-  \caption{Interpolated precision-recall curves of the main setups: mean over the five needs (top left) and each need. Recall is relative to the judged relevant films.}
-  \label{fig:finalpr}
-  \Description{Six panels of stepped precision-recall curves for six setups. The final system's curve is the highest in the mean panel and far above the others in Q1; in Q4 and Q5 the fused and final curves coincide and lie above the improved one.}
-\end{figure*}
+  \caption{AP, P@10 and R@30 of keyword search (I) and of semantic search over whole reviews (W) and chunks (C), on the final labels (232 relevant films). The last
+  row is the mean over the needs, which is MAP for AP. The best value of each row and
+  metric is in bold.}
+  \label{tab:semantic}
+  \resizebox{\columnwidth}{!}{%
+  \begin{tabular}{l ccc ccc ccc}
+    \toprule
+    & \multicolumn{3}{c}{\textbf{AP}} & \multicolumn{3}{c}{\textbf{P@10}} & \multicolumn{3}{c}{\textbf{R@30}} \\
+    \cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(lr){8-10}
+     & I & W & C & I & W & C & I & W & C \\
+    \midrule
+    Q1 & 0.067 & 0.068 & \textbf{0.099} & 0.500 & 0.300 & \textbf{0.600} & 0.143 & \textbf{0.161} & \textbf{0.161} \\
+    Q2 & \textbf{0.243} & 0.169 & 0.216 & \textbf{0.700} & 0.600 & 0.500 & \textbf{0.378} & 0.297 & \textbf{0.378} \\
+    Q3 & \textbf{0.317} & 0.056 & 0.100 & \textbf{0.800} & 0.300 & 0.300 & \textbf{0.404} & 0.128 & 0.234 \\
+    Q4 & 0.117 & 0.082 & \textbf{0.174} & 0.300 & 0.300 & \textbf{0.500} & \textbf{0.269} & 0.192 & \textbf{0.269} \\
+    Q5 & \textbf{0.190} & 0.039 & 0.042 & \textbf{0.400} & 0.300 & 0.200 & \textbf{0.325} & 0.175 & 0.175 \\
+    \midrule
+    Mean & \textbf{0.187} & 0.083 & 0.126 & \textbf{0.540} & 0.360 & 0.420 & \textbf{0.304} & 0.191 & 0.243 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
 
-\begin{figure*}[t]
+Alone, semantic search is worse than keyword search, but chunks beat whole reviews on every need (Table~\ref{tab:semantic}; Figure~\ref{fig:prsemantic} in the appendix has the precision-recall curves). Of the 22 relevant films that chunks found and whole reviews missed, 14 came from the third chunk of a review or a later one, text the whole-review vector never sees. On Q4, for example, \emph{Vanilla Sky} ranks second thanks to the sixth chunk of an audience review. Chunks also beat keyword search on Q1, where audience reviews argue with the critics in many wordings (``Don't listen to the critics!''), and on Q4. Their weak spot is the direction of an opinion. On Q3, praise of the pacing (\emph{Ran}, ``perfectly paced'') is as close to the query as complaints about it. On Q5, most of the top 30 come from critic reviews, some as vague as the query itself (``A mesmerizing film.''). Chunks were still worth keeping, because they find different films: of the 55 relevant films in their top 30s, only 10 are also found by keyword search. Fused with it, they help Q4 and Q5 the most. \emph{Alien}, which no lexical setup had in its top 30, enters the top ten of Q5 through a critic's line about ``a mood of genuine isolation and dread'', without \emph{hostile} or \emph{environment}. Inside the fusion, chunks beat whole reviews too.
+
+\subsection{Neural Re-ranking}
+\label{sec:rerank}
+A model that reads the query and a review together should judge their match better than BM25, but it is too slow to run on every review. So we used it to reorder the films that keyword search already returns~\cite{nogueira2019}. For each of the top 30 films we took its three best reviews and scored them with two models. The cross-encoder \texttt{ms-marco-MiniLM-L-6-v2}~\cite{crossencodermodel}, trained on MS MARCO~\cite{bajaj2016}, reads the query and the review together. The bi-encoder, the model of our semantic search, embeds them separately and compares the vectors. A film gets the score of its best review. Reordering 30 films can't bring in new ones, so we also tried the top 100. The models run in Python, outside Solr, because Solr's re-ranking parsers~\cite{solrrerank} can't call a cross-encoder.
+
+\begin{table}[htb]
   \centering
-  \includegraphics[width=\textwidth]{figs/m3_rn.pdf}
-  \caption{Relevance of the first ten films of the main setups for each need: R relevant (blue), N not relevant (gray), from rank 1 on the left to rank 10. The number on the right of each row is P@10.}
-  \label{fig:rn}
-  \Description{Five grids, one per need, with six rows (baseline, improved, cross-encoder, semantic chunks, fusion, final) of ten cells. The final system's Q1 row is RRRNRRRRRR (P@10 0.9) against NNRRRNRNRN (0.5) for the improved setup; in Q4 the fused and final rows are RRRNRNRRNR (0.7) against 0.3 for the improved setup.}
-\end{figure*}
+  \caption{AP and P@10 of keyword search (I) and of its re-ranking by the cross-encoder over the top 30 (C) and the top 100 (C100) and by the bi-encoder (B), on the final labels. The last row is the mean over the needs. The best value of each row and metric is in bold.}
+  \label{tab:rerank}
+  \resizebox{\columnwidth}{!}{%
+  \begin{tabular}{l cccc cccc}
+    \toprule
+    & \multicolumn{4}{c}{\textbf{AP}} & \multicolumn{4}{c}{\textbf{P@10}} \\
+    \cmidrule(lr){2-5} \cmidrule(lr){6-9}
+     & I & C & C100 & B & I & C & C100 & B \\
+    \midrule
+    Q1 & 0.067 & \textbf{0.069} & 0.037 & 0.042 & \textbf{0.500} & \textbf{0.500} & 0.300 & 0.400 \\
+    Q2 & 0.243 & 0.248 & \textbf{0.249} & 0.209 & \textbf{0.700} & 0.500 & 0.600 & 0.600 \\
+    Q3 & \textbf{0.317} & 0.279 & 0.280 & \textbf{0.317} & \textbf{0.800} & 0.700 & 0.600 & 0.700 \\
+    Q4 & 0.117 & 0.162 & \textbf{0.189} & 0.122 & 0.300 & \textbf{0.600} & \textbf{0.600} & 0.400 \\
+    Q5 & 0.190 & 0.207 & \textbf{0.258} & 0.175 & 0.400 & \textbf{0.600} & \textbf{0.600} & 0.500 \\
+    \midrule
+    Mean & 0.187 & 0.193 & \textbf{0.203} & 0.173 & 0.540 & \textbf{0.580} & 0.540 & 0.520 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
 
-\textbf{Re-ranking.} The cross-encoder improves the improved setup slightly (MAP 0.193, P@10 0.58), gaining on Q4 and Q5 and losing precision on Q2 and Q3; re-ranking 100 films raises MAP to 0.203 but brings P@10 back to 0.54. The bi-encoder, which reads each review alone, loses (MAP 0.173).
+The cross-encoder helped a little, mostly on Q4 and Q5, but lost some precision on Q2 and Q3 (Table~\ref{tab:rerank}). Reordering the top 100 raised MAP a bit more, through Q4 and Q5, but hurt Q1 and gave back the gain in P@10. The bi-encoder, which reads each review alone, made things worse. With five needs, a gain this small is about one film per need, so we can't really tell the cross-encoder apart from no re-ranking. Putting it in front of the keyword list of the final system barely changed anything either (Figure~\ref{fig:variants} in the appendix), and it adds a model call to every search, so we left it out. Our guess is that a model trained on web search questions knows little about opinions.
 
-\textbf{Semantic search.} Alone, it is worse than the lexical setup, with review chunks (MAP 0.126) well ahead of whole reviews (0.083). There are two likely reasons: a whole-review vector mixes every topic of a long review, and long critic reviews are cut at 256 word pieces. But it finds different films: of the 55 relevant films in the top 30 of the chunk setup, only 10 are also in the top 30 of the improved setup. Fused with the lexical list, it raises MAP from 0.187 to 0.212 and P@10 from 0.54 to 0.58.
+\subsection{Document Signals}
+\label{sec:signals}
+Document signals are the numbers that the text ranking ignores. Q1 showed why they matter: \emph{Green Lantern} came first because one review says the critics were wrong, yet its audience score is only 45. Also, most critic documents are short quotes, which may add noise. We tested whether quality signals reduce this noise, and whether perspective signals help Q1 without hurting Q3 and Q4. A new pipeline stage adds two fields: the film's score gap (audience score minus Tomatometer) and each review's sentiment, the mean VADER score~\cite{hutto2014} of its sentences. Existing fields gave three quality signals (full text rather than a quote, a top critic, a longer review) and the review's own rating. The signals change the keyword requests through function queries~\cite{solrfunctions} and query parsers~\cite{solrparsers}. Solr ignores re-ranking in grouped requests, so these runs collapse the results by film~\cite{solrcollapse} instead. We applied the gap in five ways: as a multiplicative boost, an additive function, a boost query, a re-ranking of the top 200 films and a filter. The filter, \texttt{\{!frange l=25\}sub(film_audience_score, film_tomatometer)}, keeps only the films that audiences rated at least 25 points higher. That threshold comes from our exploratory analysis (Section~\ref{sec:eda}), not from tuning. Rating and sentiment push in the direction each need asks for: high for Q1, mixed for Q3 and low for Q4.
 
-\subsection{Ablation Study}
-\label{sec:ablation}
-Figure~\ref{fig:ablation} adds each part of the final system to the improved setup, need by need. Without semantic search the final system loses 0.022 of MAP (0.264), without the gap filter 0.074 (0.212), and without both it is the improved setup (0.187).
-
-\begin{figure*}[t]
+\begin{table}[htb]
   \centering
-  \includegraphics[width=\textwidth]{figs/m3_ablation.pdf}
-  \caption{Ablation of the final system: AP and P@10 per need, and their means (All), as the gap filter on Q1 and semantic search are added to the improved setup, alone and together.}
-  \label{fig:ablation}
-  \Description{Two grouped bar charts with four bars per need. The gap filter raises only Q1 (AP from 0.067 to 0.451). Semantic search raises Q2, Q4 and Q5 and lowers Q1 and Q3 slightly. Together they give the highest mean: MAP 0.286 and P@10 0.70, against 0.187 and 0.54 for the improved setup, 0.264 and 0.64 with the gap filter alone, and 0.212 and 0.58 with semantic search alone.}
-\end{figure*}
+  \caption{Document signals added to keyword search, on the final labels (232 relevant films). ``All'' applies the signal to the five needs; the other rows apply it only to the needs that ask for it.}
+  \label{tab:signals}
+  \resizebox{\columnwidth}{!}{%
+  \begin{tabular}{lccccccc}
+    \toprule
+    & \textbf{MAP} & \textbf{P@10} & \textbf{R@30} & \textbf{nDCG@10} & \multicolumn{3}{c}{\textbf{AP}} \\
+    \cmidrule(lr){6-8}
+    & & & & & Q1 & Q3 & Q4 \\
+    \midrule
+    No signal & 0.187 & 0.54 & 0.304 & 0.559 & 0.067 & 0.317 & 0.117 \\
+    Gap, \texttt{boost}/\texttt{rerank} & 0.193 & 0.58 & 0.307 & 0.597 & 0.098 & 0.317 & 0.117 \\
+    Gap, \texttt{bf} & 0.203 & 0.58 & 0.325 & 0.594 & 0.146 & 0.317 & 0.117 \\
+    Gap, \texttt{bq} & 0.198 & 0.58 & 0.322 & 0.589 & 0.124 & 0.317 & 0.117 \\
+    Gap, \texttt{frange} & \textbf{0.264} & \textbf{0.64} & \textbf{0.372} & \textbf{0.673} & \textbf{0.451} & 0.317 & 0.117 \\
+    Gap, \texttt{boost}, all & 0.180 & 0.52 & 0.310 & 0.510 & 0.098 & 0.272 & 0.087 \\
+    Gap, \texttt{frange}, all & 0.128 & 0.40 & 0.168 & 0.450 & 0.451 & 0.030 & 0.078 \\
+    Quality & 0.194 & 0.52 & 0.310 & 0.551 & 0.069 & \textbf{0.322} & 0.110 \\
+    Rating & 0.187 & 0.60 & 0.300 & 0.596 & 0.064 & 0.304 & \textbf{0.134} \\
+    Sentiment & 0.185 & 0.54 & 0.308 & 0.529 & 0.070 & 0.310 & 0.111 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
 
-\textbf{The gap filter gives the larger gain, all of it on Q1}, where AP rises from 0.047 to 0.420 and nine of the first ten films are relevant; the other needs do not use it. \textbf{Semantic search adds 0.022 to MAP, 0.06 to P@10 and 0.05 to nDCG@10}, but not on every need. Q4 and Q5 gain the most (P@10 from 0.3 to 0.7 and from 0.4 to 0.6). A likely reason is that reviews describe confusion, or a hostile setting, in many words that the query does not contain: \emph{Alien}, which no lexical setup placed in its top 30, enters the top ten of Q5 through a critic's line about ``a mood of genuine isolation and dread'', without the words \emph{hostile} or \emph{environment}. Q3 loses a little: the need joins two aspects, and the phrase boosts of the lexical request reward reviews that mention both, while the vector of a passage does not require both. On Q2, AP rises but P@10 falls by one film. \textbf{The lexical list is essential}: without it (semantic chunks with the gap filter, Figure~\ref{fig:m3comparison}), MAP is 0.160.
+Only the gap helped, and only on Q1 (Table~\ref{tab:signals}; Figure~\ref{fig:signals} in the appendix has more variants). As a boost it helped a little. As a filter it made all of Q1's first ten films relevant. A boost can only reorder films whose text scores are close, while the filter throws out films that match the words but that critics and audiences liked about equally. The gap has to stay tied to the need, though: applied to every need, the boost hurt Q3 and Q4, and the filter removed most relevant films of the other needs. Part of the filter's success is also built in, since judging Q1 means checking that audiences liked a film more than critics did. Still, almost a quarter of the judged Q1 films that pass it are not relevant, and it only works because the user turns it on. The other signals hardly moved MAP. The rating raised P@10, through Q3 and Q4, but not MAP. Sentiment gave nothing, maybe because VADER is poor at telling praise from complaint in short critic quotes.
 
-\subsection{Variants and Individual Ideas}
-\label{sec:variants}
-Figures~\ref{fig:sweep} and~\ref{fig:variants} change one choice of the final system at a time. \textbf{Fusion weight.} With equal weights, MAP drops to 0.251; any lexical weight from 2 to 6 gives about the same MAP (0.283--0.286), and weight 2 is the best on MAP and P@10. \textbf{Chunks} beat whole reviews in fusion too (0.286 against 0.269). \textbf{The cross-encoder adds nothing} inside the final system (MAP 0.286 either way, P@10 0.68 against 0.70), and costs a model call per query; it was trained on web search questions, not on opinions. \textbf{The gap filter must stay specific to the need}: applied to every need, it removes most relevant films of Q2--Q5 (MAP 0.126). As a boost instead of a filter, the gap gives MAP 0.193--0.203, and the quality, rating and sentiment signals 0.176--0.194, against 0.187 without a signal (Figure~\ref{fig:signals} in the appendix); only the rating raises P@10, to 0.60.
+\subsection{Relevance Feedback}
+\label{sec:feedback}
+A query never says everything a person finds relevant. We built a site where each user has a profile and can mark results as ``For me'' or ``Not for me'', and the votes change later searches for the same query. We wanted to know whether a user's own feedback improves their ranking, and whether agreement between users improves the ranking of someone who gave none. Liked films work as in Rocchio's method~\cite{rocchio1971}: their best reviews give up to four frequent words, not in the query, which get a small boost. Disliked films drop to a tenth of their score, and a review loses a quarter of its score for each frequent word of the disliked films that it contains. Shared votes count when at least three people voted on a film and at least 70\% of them agree. Feedback only changes the keyword list.
 
-\begin{figure}[t]
+Early tests already showed that the disliked-word penalty hurt the ranking, so we measured the site as it is. Each of us was held out in turn: their votes drove the personal run, and the other three members' votes the shared run. The held-out member's voted films were removed from every run and from the relevant films, so a vote can't count as a found film (residual collection evaluation~\cite{manning2008}). Nobody made personal labels, so we scored with the shared ones. That tells us whether feedback finds films relevant to the need, not to the person.
+
+\begin{table}[htb]
   \centering
-  \includegraphics[width=\columnwidth]{figs/m3_sweep.pdf}
-  \caption{MAP and P@10 of the final system by the weight of the lexical list in fusion (the semantic list has weight 1).}
-  \label{fig:sweep}
-  \Description{Two line charts over lexical weights 1, 1.5, 2, 3, 4, 6 and 10. MAP rises from 0.251 at weight 1 to 0.286 at weight 2, stays between 0.283 and 0.284 up to weight 6 and falls to 0.273 at 10. P@10 peaks at 0.70 at weight 2.}
-\end{figure}
+  \caption{Relevance feedback for each held-out member: MAP, P@10 and R@30 of keyword search without feedback (I), with personal feedback (P) and with the shared feedback of the other three members (S), scored with the shared labels.}
+  \label{tab:feedback}
+  \resizebox{\columnwidth}{!}{%
+  \begin{tabular}{l ccc ccc ccc}
+    \toprule
+    & \multicolumn{3}{c}{\textbf{MAP}} & \multicolumn{3}{c}{\textbf{P@10}} & \multicolumn{3}{c}{\textbf{R@30}} \\
+    \cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(lr){8-10}
+    Held-out member & I & P & S & I & P & S & I & P & S \\
+    \midrule
+    Member A & 0.190 & 0.124 & 0.201 & 0.580 & 0.420 & 0.580 & 0.315 & 0.214 & 0.315 \\
+    Member B & 0.179 & 0.135 & 0.172 & 0.500 & 0.420 & 0.480 & 0.306 & 0.242 & 0.270 \\
+    Member C & 0.173 & 0.071 & 0.181 & 0.520 & 0.280 & 0.540 & 0.317 & 0.183 & 0.312 \\
+    Member D & 0.184 & 0.112 & 0.195 & 0.540 & 0.380 & 0.560 & 0.312 & 0.222 & 0.312 \\
+    \midrule
+    Mean     & 0.181 & 0.110 & 0.187 & 0.535 & 0.375 & 0.540 & 0.313 & 0.215 & 0.302 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
 
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\columnwidth]{figs/m3_variants.pdf}
-  \caption{Variants of the final system, each changing one choice. *The gap filter on every need leaves 74 unjudged films in the top 30s (15 in the top 10s), counted as not relevant.}
-  \label{fig:variants}
-  \Description{Horizontal bars of MAP and P@10. Final 0.286 and 0.70; equal weights 0.251 and 0.62; whole reviews 0.269 and 0.64; cross-encoder first 0.286 and 0.68; gap filter on every need 0.126 and 0.42.}
-\end{figure}
+Personal feedback lowered MAP for every member, from 0.181 to 0.110 on average (Table~\ref{tab:feedback}). Running its two halves apart showed why (Figure~\ref{fig:feedback}): the liked words changed little, and the penalty caused the whole drop. The words taken from disliked films were mostly common ones like \emph{not} and \emph{one}, so the penalty hit nearly every review, the long ones most. The shared votes helped slightly, on Q5 for every held-out member, but hurt Q4 for one of them.
 
-\textbf{Relevance feedback} was evaluated on the improved lexical setup, on which it acts, with the 99 votes that the four members cast in the interface. Each member is held out in turn: their votes drive the personal run, and the votes of the other three the shared run. The held-out member's voted films are removed from every run and from the relevant films, so that a vote cannot count as a found film. Personal relevance labels were not collected, so the runs are scored with the shared labels: they show whether feedback finds films relevant to the need, not to the person. Figure~\ref{fig:feedback} gives the means over the four members. The personal feedback of the interface lowers MAP from 0.181 to 0.110, and the two halves of it, run alone, show why: the liked terms change little, and the disliked-term penalty causes the whole drop. The terms taken from disliked films are mostly common words (\emph{not}, \emph{one}, \emph{all}, \emph{just}), so the penalty lowers almost every review, longer ones most, since they contain more of these words, and it brings 38 to 58 unjudged films per member into the top 30s. Even if every unjudged film in the top tens were relevant, its P@10 would only reach 0.54, about that of the setup without feedback. The shared consensus helps slightly (MAP 0.187), mostly on Q5. Feedback stays in the interface, where a user can see its effect, but not in the final system; taking distinctive terms rather than frequent ones is the obvious fix.
-
-\begin{figure}[t]
+\begin{figure}[htb]
   \centering
   \includegraphics[width=\columnwidth]{figs/m3_feedback.pdf}
-  \caption{Relevance feedback on the improved setup: MAP and P@10, means over the four held-out members, scored with the shared labels. The vertical line marks the run without feedback.}
+  \caption{Relevance feedback on keyword search: means over the four held-out members, with the shared labels. The line marks the run without feedback.}
   \label{fig:feedback}
   \Description{Horizontal bars. No feedback: MAP 0.181, P@10 0.535. Personal feedback: 0.110 and 0.375. Liked-term boosts only: 0.177 and 0.540. Disliked-term penalty only: 0.111 and 0.385. Shared consensus: 0.187 and 0.540.}
 \end{figure}
 
-\subsection{Discussion}
-\label{sec:discussion}
-The results support the hypothesis, with a caveat for each half. Semantic search finds relevant films that keyword matching misses, mostly for needs that reviews express in many different words (Q4, Q5), but on its own it is worse than the lexical setup, and fusion works best when the lexical list has the larger weight. The score-gap filter answers Q1, which no text setup could: the filter keeps 47 of the 56 relevant Q1 films. Part of this success is built in, since judging Q1 means checking that audiences liked a film that critics did not, which is close to what the filter checks; still, 14 judged films pass the filter and are not relevant, so the filter is not sufficient alone. The searcher chooses the filter; detecting this intent from the query is left for future work. The neural re-ranker helps the lexical setup a little but not the fused one, and the boosts of the document signals and the relevance feedback change little or hurt.
+When two of us voted on the same film for the same need, we agreed about three times in four, so keeping personal and shared rankings apart makes sense. But only six in ten likes went to relevant films. Three of us liked \emph{John Wick} for the grief need, a borderline film that opens with a man mourning his wife, which our labels call not relevant. ``For me'' is not the same question as ``is this relevant'', and with four users who are also the authors, this test can't really say whether feedback works. So feedback stays in the site, but not in the final system. Weighting the feedback words by how rare they are, as Rocchio's method does, would likely fix the penalty.
 
-The evaluation has limits. With five needs, a difference of 0.01--0.02 in MAP is within what one film more or less per need can change, so the cross-encoder against the improved setup, or the lexical weights from 2 to 6, cannot be told apart. The fusion weight and the choice of chunks were picked on the same five needs that measure them, so the final values are optimistic. The labels come from different members and rounds, and no second judgement was made to measure agreement. Recall is relative to the films that some setup returned.
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/m3_ablation.pdf}
+  \caption{Ablation of the final system: AP and P@10 per need, and their means (All), as the gap filter on Q1 and semantic search are added to keyword search (Improved), alone and together.}
+  \label{fig:ablation}
+  \Description{Two grouped bar charts with four bars per need. The gap filter raises only Q1 (AP from 0.067 to 0.451). Semantic search raises Q2, Q4 and Q5 and lowers Q1 and Q3 slightly. Together they give the highest mean: MAP 0.286 and P@10 0.70, against 0.187 and 0.54 for the improved setup, 0.264 and 0.64 with the gap filter alone, and 0.212 and 0.58 with semantic search alone.}
+\end{figure*}
+
+\section{Final System}
+\label{sec:final}
+
+\subsection{Rank Fusion}
+\label{sec:fusion}
+The final system keeps the two ideas that worked. It runs keyword search and semantic search over chunks, takes up to 200 films from each, and merges the two lists with reciprocal rank fusion~\cite{cormack2009}. RRF only looks at ranks, which suits us, since BM25 scores and cosine similarities are on different scales:
+\[
+  \mathrm{RRF}(f) = \sum_{i \in \{\mathrm{lex}, \mathrm{sem}\}} \frac{w_i}{k + r_i(f)},
+\]
+where $r_i(f)$ is the rank of film $f$ in list $i$ and $k = 60$, the value its authors propose. The keyword list counts twice ($w_{\mathrm{lex}} = 2$, $w_{\mathrm{sem}} = 1$). For Q1, both lists go through the gap filter first.
+
+The final system is the best setup on every metric (Figure~\ref{fig:m3comparison}), with a MAP of 0.286 and a P@10 of 0.70, against 0.187 and 0.54 for keyword search alone, and its precision-recall curve is the highest (Figure~\ref{fig:finalpr} in the appendix). Figure~\ref{fig:ablation} adds its two parts one at a time and together. The gap filter gives the bigger gain, all of it on Q1. Semantic search adds less, and Q3 even loses a little. That need joins two things, and the lexical phrase boosts reward reviews that mention both, while a chunk vector doesn't have to match both. Keyword search can't be dropped either: without it, chunks with the gap filter reach a MAP of only 0.160. Equal weights for the two lists were clearly worse, and any keyword weight from 2 to 6 gave about the same MAP (Figures~\ref{fig:variants} and~\ref{fig:sweep} in the appendix). So the hypothesis held for both parts. Still, we chose the weight and the chunks on the same five needs we test on, so the final numbers are optimistic. Nobody judged a film twice, so we don't know how much two judges would agree, and recall only counts the films that some setup returned.
+
+\subsection{Search Interface}
+\label{sec:interface}
+The feedback site grew into the search interface (Figure~\ref{fig:interface}). It is a single web page with a small Python backend that queries Solr and does the fusion and the feedback. Users type their need as a sentence and pick a profile, one of us or a visitor. Three menus choose the ranking (final system or keywords only), whose reviews to search (everyone, audiences or critics) and a document signal. ``Audience liked it more than critics'' turns on the gap filter and shows both scores, and the other two favor mixed or low-rated reviews. Each result is a film card with the poster from TMDB~\cite{tmdb}, the main details, the synopsis and the review that matched, with the query words highlighted by Solr~\cite{solrhighlight}. If only semantic search found the film, the card shows the matching passage instead. Speed took some work. Grouping the lexical results in Solr took 3 to 7 seconds, so the site collapses them instead, in under a second, and it groups the nearest chunks by film itself. A search now takes 1 to 7 seconds on a laptop, the longest being the first semantic search, which reads the vectors from disk. The top 30 films for our needs are the same as in the evaluated system.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figs/PRevIews.png}
+  \caption{The search interface, with the first result for Q5.}
+  \label{fig:interface}
+  \Description{Screenshot of the PRevIews search page: a search bar with the query ``film set in an isolated and hostile environment'', a profile menu, and film cards for The Martian and Passengers, each with a poster, metadata tags, the synopsis with matching words in bold, a critic review excerpt with highlighted terms, and ``For me'' and ``Not for me'' buttons.}
+\end{figure}
 
 \section{Conclusions and Future Work}
 \label{sec:conclusions}
-We built PRevIews, a system for searching films through what audiences and critics say about them. A reproducible pipeline combines IMDb, Rotten Tomatoes, Wikidata and Wikipedia into a collection of 1,493 films and 438,629 reviews, with the full text for 56,637 critic reviews (56,838 were recovered from the critics' websites).
+PRevIews searches films by what their reviews say, over 1,493 films and 438,629 audience and critic reviews linked from IMDb, Rotten Tomatoes, Wikidata and Wikipedia. Keyword search alone missed needs that reviews word differently, and could not find films that audiences liked more than critics. Semantic search over review chunks and a score-gap filter fixed much of that: about seven of the first ten films are now relevant, against five before. Re-ranking, the other signals and feedback did not help in their current form, but the site keeps the signals and the feedback for users to try.
 
-The analysis showed that audience and critic reviews give complementary perspectives: audiences rate films 5.2 points higher on average, and 188 films at least 25 points higher than critics do, against 34 the other way round.
-
-In Solr, the improved lexical setup raised \textbf{MAP from 0.104 to 0.187} over the baseline and recall at 30 from 0.186 to 0.304, but precision at 10 only from 0.50 to 0.54; two thirds of the MAP gain come from the index (stemming and stopwords). Field weights and phrase boosts helped most with a short-phrase need such as great acting but slow pacing, but text alone could not find audience--critic disagreement, and it missed reviews that express a need in other words.
-
-The final system answers both problems, as our hypothesis expected. It fuses the lexical ranking with semantic search over review passages by reciprocal rank fusion, and filters on the audience--critic score gap for the need about disagreement. It raises \textbf{MAP to 0.286 and P@10 to 0.70}, and it is the best setup on every metric. The ablation study shows that the gap filter gives the larger gain, all of it on that one need, and that semantic search adds less on average but most on the needs that reviews express in many different words, finding relevant films that no lexical setup returned. Of the other ideas, cross-encoder re-ranking helped the lexical ranking slightly but not the fused one, the document signals changed little as boosts, and relevance feedback hurt, because the terms it penalised were common words. A web interface puts the final system, its filters and the feedback in front of a user, and returns the evaluated rankings in a few seconds.
-
-The results have limits. Five information needs are a small base, the fusion settings were chosen on the needs that measure them, the gap filter's success on Q1 is partly built into the need, no agreement between judges was measured, and recall is relative to the judged films. In the data, 68\% of the critic documents carry only a short quote.
-
-Future work follows from these limits and from the failures we observed. The evaluation needs more needs, a second judge for each film and personal labels for the feedback. The intent behind the gap filter should be detected from the query rather than chosen by the searcher, relevance feedback should take distinctive terms instead of frequent ones, and a re-ranker trained on opinions rather than web search may succeed where the cross-encoder did not. The film documents, with their Wikipedia text, are not indexed yet and could serve needs about plot and setting.
-
-Searching films through their reviews works: with semantic search and one well-chosen signal, seven of the first ten films are relevant on average, against about five with keyword matching alone.
+Next, we would add more needs and a second judge, detect the gap intent from the query instead of a menu, weight feedback words by rarity, and try a re-ranker trained on opinions rather than on web search.
 
 \bibliographystyle{ACM-Reference-Format-citeorder}
 \bibliography{\jobname}
@@ -877,6 +937,22 @@ After its first version we made the pipeline reproducible across machines and in
   \caption{Document signals on the improved requests with collapsing (Section~\ref{sec:signals}). ``Every need'' applies the signal to all five needs; otherwise the gap applies to Q1, rating and sentiment to Q1, Q3 and Q4, and the quality signals to every need. The vertical line marks the requests without a signal. *Leaves 64 unjudged films in the top 30s.}
   \label{fig:signals}
   \Description{Horizontal bars of MAP and P@10 for 21 setups. Only the gap filter on Q1 stands out (MAP 0.264, P@10 0.64); the gap boosts give 0.193 to 0.205, the quality, rating and sentiment signals 0.176 to 0.194, against 0.187 without a signal; the gap filter on every need falls to 0.128.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\columnwidth]{figs/m3_variants.pdf}
+  \caption{Variants of the final system, each changing one choice. *The gap filter on every need leaves 74 unjudged films in the top 30s (15 in the top 10s), counted as not relevant.}
+  \label{fig:variants}
+  \Description{Horizontal bars of MAP and P@10. Final 0.286 and 0.70; equal weights 0.251 and 0.62; whole reviews 0.269 and 0.64; cross-encoder first 0.286 and 0.68; gap filter on every need 0.126 and 0.42.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\columnwidth]{figs/m3_sweep.pdf}
+  \caption{MAP and P@10 of the final system by the weight of the lexical list in fusion (the semantic list has weight 1).}
+  \label{fig:sweep}
+  \Description{Two line charts over lexical weights 1, 1.5, 2, 3, 4, 6 and 10. MAP rises from 0.251 at weight 1 to 0.286 at weight 2, stays between 0.283 and 0.284 up to weight 6 and falls to 0.273 at 10. P@10 peaks at 0.70 at weight 2.}
 \end{figure}
 
 \clearpage
@@ -957,6 +1033,36 @@ After its first version we made the pipeline reproducible across machines and in
   \captionof{figure}{Average precision (left) and precision at 10 (right) of the three lexical configurations and the three re-ranking setups for each information need, with the final labels. The last group is the mean over the five needs (MAP for average precision).}
   \label{fig:comparison}
   \Description{Two bar charts with six bars per information need for the baseline, analysis only, improved, bi-encoder, cross-encoder and cross-encoder over 100 films setups, plus a group with the mean.}
+\end{minipage}
+
+\vspace{5pt}
+\noindent\begin{minipage}{\textwidth}
+  \centering
+  \includegraphics[width=0.85\textwidth]{figs/final_precision_recall.pdf}
+  \captionof{figure}{Interpolated precision-recall curves of the main setups: mean over the five needs (top left) and each need. Recall is relative to the judged relevant films.}
+  \label{fig:finalpr}
+  \Description{Six panels of stepped precision-recall curves for six setups. The final system's curve is the highest in the mean panel and far above the others in Q1; in Q4 and Q5 the fused and final curves coincide and lie above the improved one.}
+\end{minipage}
+
+\vspace{5pt}
+\noindent\begin{minipage}{\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{figs/m3_rn.pdf}
+  \captionof{figure}{Relevance of the first ten films of the main setups for each need: R relevant (blue), N not relevant (gray), from rank 1 on the left to rank 10. The number on the right of each row is P@10.}
+  \label{fig:rn}
+  \Description{Five grids, one per need, with six rows (baseline, improved, cross-encoder, semantic chunks, fusion, final) of ten cells. The final system's Q1 row is RRRNRRRRRR (P@10 0.9) against NNRRRNRNRN (0.5) for the improved setup; in Q4 the fused and final rows are RRRNRNRRNR (0.7) against 0.3 for the improved setup.}
+\end{minipage}
+
+\vspace{5pt}
+\noindent\begin{minipage}{\textwidth}
+  \centering
+  \includegraphics[width=\textwidth]{figs/pr_semantic.pdf}
+  \captionof{figure}{Interpolated precision-recall curves of the five information needs (thin
+  lines) and their mean (dashed) for the improved setup and the semantic whole and
+  chunks configurations, on the final labels. Recall is relative to the judged
+  relevant films.}
+  \label{fig:prsemantic}
+  \Description{Three panels, one per configuration, each with five stepped precision-recall curves and a dashed mean curve.}
 \end{minipage}
 
 \end{document}

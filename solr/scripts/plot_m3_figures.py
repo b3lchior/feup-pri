@@ -125,7 +125,7 @@ def save(fig, out, name, png):
 def comparison(score, out, png):
     labels = [c[0] for c in COMPARISON]
     colours = [c[2] for c in COMPARISON]
-    fig, axes = plt.subplots(1, 3, figsize=(TEXT_WIDTH, 2.75), sharey=True,
+    fig, axes = plt.subplots(1, 3, figsize=(TEXT_WIDTH, 2.45), sharey=True,
                              gridspec_kw={"width_ratios": [1.15, 1, 1], "wspace": 0.12})
     for ax, (metric, title, xmax, fmt) in zip(axes, [("map", "MAP", 0.36, "{:.3f}"), ("P_10", "P@10", 0.88, "{:.2f}"),
                                                     ("ndcg_cut_10", "nDCG@10", 0.88, "{:.3f}")]):
@@ -139,7 +139,7 @@ def comparison(score, out, png):
 
 
 def ablation(score, out, png):
-    fig, axes = plt.subplots(1, 2, figsize=(TEXT_WIDTH, 2.05), gridspec_kw={"wspace": 0.14})
+    fig, axes = plt.subplots(1, 2, figsize=(TEXT_WIDTH, 1.8), gridspec_kw={"wspace": 0.14})
     groups = [str(q) for q in QUERIES] + ["all"]
     width = 0.2
     for ax, (metric, title, fmt) in zip(axes, [("map", "Average precision (all: MAP)", "{:.3f}"),

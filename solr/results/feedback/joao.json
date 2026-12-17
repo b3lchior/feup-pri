@@ -1,6 +1,6 @@
 {
   "held_out": "João",
-  "qrels_mode": "pooled M2 qrels (exploratory)",
+  "qrels_mode": "shared labels (qrels/)",
   "training_members": [
     "Catarina",
     "Sara",
