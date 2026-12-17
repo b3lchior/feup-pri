@@ -124,5 +124,473 @@
     "query": "film set in an isolated and hostile environment",
     "film_id": "tt5052448",
     "vote": "like"
+  },
+  {
+    "user": "Sara",
+    "query": "audiences liked the film although critics disliked it",
+    "film_id": "tt1133985",
+    "vote": "like"
+  },
+  {
+    "user": "Sara",
+    "query": "audiences liked the film although critics disliked it",
+    "film_id": "tt0177789",
+    "vote": "like"
+  },
+  {
+    "user": "Sara",
+    "query": "audiences liked the film although critics disliked it",
+    "film_id": "tt0099653",
+    "vote": "dislike"
+  },
+  {
+    "user": "Sara",
+    "query": "audiences liked the film although critics disliked it",
+    "film_id": "tt0453451",
+    "vote": "like"
+  },
+  {
+    "user": "Sara",
+    "query": "audiences liked the film although critics disliked it",
+    "film_id": "tt0117509",
+    "vote": "like"
+  },
+  {
+    "user": "Sara",
+    "query": "films about coping with grief and the loss of a loved one",
+    "film_id": "tt4034228",
+    "vote": "like"
+  },
+  {
+    "user": "Sara",
+    "query": "films about coping with grief and the loss of a loved one",
+    "film_id": "tt4682786",
+    "vote": "like"
+  },
+  {
+    "user": "Sara",
+    "query": "films about coping with grief and the loss of a loved one",
+    "film_id": "tt0380510",
+    "vote": "dislike"
+  },
+  {
+    "user": "Sara",
+    "query": "films about coping with grief and the loss of a loved one",
+    "film_id": "tt2305051",
+    "vote": "dislike"
+  },
+  {
+    "user": "Sara",
+    "query": "films about coping with grief and the loss of a loved one",
+    "film_id": "tt2911666",
+    "vote": "like"
+  },
+  {
+    "user": "Sara",
+    "query": "films about coping with grief and the loss of a loved one",
+    "film_id": "tt2015381",
+    "vote": "like"
+  },
+  {
+    "user": "Sara",
+    "query": "films about coping with grief and the loss of a loved one",
+    "film_id": "tt1454468",
+    "vote": "like"
+  },
+  {
+    "user": "Sara",
+    "query": "great acting but slow pacing",
+    "film_id": "tt0105265",
+    "vote": "like"
+  },
+  {
+    "user": "Sara",
+    "query": "great acting but slow pacing",
+    "film_id": "tt0278504",
+    "vote": "like"
+  },
+  {
+    "user": "Sara",
+    "query": "great acting but slow pacing",
+    "film_id": "tt0488120",
+    "vote": "dislike"
+  },
+  {
+    "user": "Sara",
+    "query": "great acting but slow pacing",
+    "film_id": "tt0440963",
+    "vote": "like"
+  },
+  {
+    "user": "Sara",
+    "query": "great acting but slow pacing",
+    "film_id": "tt0970179",
+    "vote": "dislike"
+  },
+  {
+    "user": "Sara",
+    "query": "films where the audience found the story confusing",
+    "film_id": "tt1049413",
+    "vote": "dislike"
+  },
+  {
+    "user": "Sara",
+    "query": "films where the audience found the story confusing",
+    "film_id": "tt1935859",
+    "vote": "like"
+  },
+  {
+    "user": "Sara",
+    "query": "films where the audience found the story confusing",
+    "film_id": "tt3659388",
+    "vote": "dislike"
+  },
+  {
+    "user": "Sara",
+    "query": "films where the audience found the story confusing",
+    "film_id": "tt0446029",
+    "vote": "dislike"
+  },
+  {
+    "user": "Sara",
+    "query": "films where the audience found the story confusing",
+    "film_id": "tt0120737",
+    "vote": "dislike"
+  },
+  {
+    "user": "Sara",
+    "query": "films where the audience found the story confusing",
+    "film_id": "tt0380510",
+    "vote": "dislike"
+  },
+  {
+    "user": "Sara",
+    "query": "film set in an isolated and hostile environment",
+    "film_id": "tt3659388",
+    "vote": "like"
+  },
+  {
+    "user": "Sara",
+    "query": "film set in an isolated and hostile environment",
+    "film_id": "tt0106246",
+    "vote": "like"
+  },
+  {
+    "user": "Sara",
+    "query": "film set in an isolated and hostile environment",
+    "film_id": "tt0286499",
+    "vote": "dislike"
+  },
+  {
+    "user": "Sara",
+    "query": "film set in an isolated and hostile environment",
+    "film_id": "tt1355644",
+    "vote": "like"
+  },
+  {
+    "user": "Sara",
+    "query": "film set in an isolated and hostile environment",
+    "film_id": "tt0382932",
+    "vote": "dislike"
+  },
+  {
+    "user": "Sara",
+    "query": "film set in an isolated and hostile environment",
+    "film_id": "tt1790864",
+    "vote": "like"
+  },
+  {
+    "user": "Sara",
+    "query": "film set in an isolated and hostile environment",
+    "film_id": "tt2719848",
+    "vote": "like"
+  },
+  {
+    "user": "Sara",
+    "query": "film set in an isolated and hostile environment",
+    "film_id": "tt5052448",
+    "vote": "like"
+  },
+  {
+    "user": "Jo\u00e3o",
+    "query": "audiences liked the film although critics disliked it",
+    "film_id": "tt0368891",
+    "vote": "like"
+  },
+  {
+    "user": "Jo\u00e3o",
+    "query": "audiences liked the film although critics disliked it",
+    "film_id": "tt0161081",
+    "vote": "like"
+  },
+  {
+    "user": "Jo\u00e3o",
+    "query": "audiences liked the film although critics disliked it",
+    "film_id": "tt0762107",
+    "vote": "dislike"
+  },
+  {
+    "user": "Jo\u00e3o",
+    "query": "audiences liked the film although critics disliked it",
+    "film_id": "tt0453451",
+    "vote": "dislike"
+  },
+  {
+    "user": "Jo\u00e3o",
+    "query": "audiences liked the film although critics disliked it",
+    "film_id": "tt0332452",
+    "vote": "like"
+  },
+  {
+    "user": "Jo\u00e3o",
+    "query": "audiences liked the film although critics disliked it",
+    "film_id": "tt0099653",
+    "vote": "dislike"
+  },
+  {
+    "user": "Jo\u00e3o",
+    "query": "films about coping with grief and the loss of a loved one",
+    "film_id": "tt2245084",
+    "vote": "like"
+  },
+  {
+    "user": "Jo\u00e3o",
+    "query": "films about coping with grief and the loss of a loved one",
+    "film_id": "tt4034228",
+    "vote": "dislike"
+  },
+  {
+    "user": "Jo\u00e3o",
+    "query": "films about coping with grief and the loss of a loved one",
+    "film_id": "tt2911666",
+    "vote": "like"
+  },
+  {
+    "user": "Jo\u00e3o",
+    "query": "films about coping with grief and the loss of a loved one",
+    "film_id": "tt5726616",
+    "vote": "like"
+  },
+  {
+    "user": "Jo\u00e3o",
+    "query": "films about coping with grief and the loss of a loved one",
+    "film_id": "tt0102492",
+    "vote": "like"
+  },
+  {
+    "user": "Jo\u00e3o",
+    "query": "great acting but slow pacing",
+    "film_id": "tt0105265",
+    "vote": "like"
+  },
+  {
+    "user": "Jo\u00e3o",
+    "query": "great acting but slow pacing",
+    "film_id": "tt0278504",
+    "vote": "like"
+  },
+  {
+    "user": "Jo\u00e3o",
+    "query": "great acting but slow pacing",
+    "film_id": "tt1197624",
+    "vote": "dislike"
+  },
+  {
+    "user": "Jo\u00e3o",
+    "query": "great acting but slow pacing",
+    "film_id": "tt0970179",
+    "vote": "dislike"
+  },
+  {
+    "user": "Jo\u00e3o",
+    "query": "great acting but slow pacing",
+    "film_id": "tt0822832",
+    "vote": "like"
+  },
+  {
+    "user": "Jo\u00e3o",
+    "query": "film set in an isolated and hostile environment",
+    "film_id": "tt3659388",
+    "vote": "like"
+  },
+  {
+    "user": "Jo\u00e3o",
+    "query": "film set in an isolated and hostile environment",
+    "film_id": "tt0106246",
+    "vote": "like"
+  },
+  {
+    "user": "Jo\u00e3o",
+    "query": "film set in an isolated and hostile environment",
+    "film_id": "tt0286499",
+    "vote": "dislike"
+  },
+  {
+    "user": "Jo\u00e3o",
+    "query": "film set in an isolated and hostile environment",
+    "film_id": "tt0382932",
+    "vote": "dislike"
+  },
+  {
+    "user": "Jo\u00e3o",
+    "query": "film set in an isolated and hostile environment",
+    "film_id": "tt1454468",
+    "vote": "like"
+  },
+  {
+    "user": "Tiago",
+    "query": "audiences liked the film although critics disliked it",
+    "film_id": "tt0177789",
+    "vote": "dislike"
+  },
+  {
+    "user": "Tiago",
+    "query": "audiences liked the film although critics disliked it",
+    "film_id": "tt1340138",
+    "vote": "like"
+  },
+  {
+    "user": "Tiago",
+    "query": "audiences liked the film although critics disliked it",
+    "film_id": "tt0453451",
+    "vote": "like"
+  },
+  {
+    "user": "Tiago",
+    "query": "audiences liked the film although critics disliked it",
+    "film_id": "tt1133985",
+    "vote": "like"
+  },
+  {
+    "user": "Tiago",
+    "query": "films about coping with grief and the loss of a loved one",
+    "film_id": "tt0102492",
+    "vote": "dislike"
+  },
+  {
+    "user": "Tiago",
+    "query": "films about coping with grief and the loss of a loved one",
+    "film_id": "tt2245084",
+    "vote": "like"
+  },
+  {
+    "user": "Tiago",
+    "query": "films about coping with grief and the loss of a loved one",
+    "film_id": "tt0380510",
+    "vote": "like"
+  },
+  {
+    "user": "Tiago",
+    "query": "films about coping with grief and the loss of a loved one",
+    "film_id": "tt2911666",
+    "vote": "like"
+  },
+  {
+    "user": "Tiago",
+    "query": "films about coping with grief and the loss of a loved one",
+    "film_id": "tt1659337",
+    "vote": "dislike"
+  },
+  {
+    "user": "Tiago",
+    "query": "films about coping with grief and the loss of a loved one",
+    "film_id": "tt5726616",
+    "vote": "dislike"
+  },
+  {
+    "user": "Tiago",
+    "query": "great acting but slow pacing",
+    "film_id": "tt0105265",
+    "vote": "like"
+  },
+  {
+    "user": "Tiago",
+    "query": "great acting but slow pacing",
+    "film_id": "tt0278504",
+    "vote": "like"
+  },
+  {
+    "user": "Tiago",
+    "query": "great acting but slow pacing",
+    "film_id": "tt0970179",
+    "vote": "like"
+  },
+  {
+    "user": "Tiago",
+    "query": "great acting but slow pacing",
+    "film_id": "tt2980516",
+    "vote": "dislike"
+  },
+  {
+    "user": "Tiago",
+    "query": "great acting but slow pacing",
+    "film_id": "tt4263482",
+    "vote": "dislike"
+  },
+  {
+    "user": "Tiago",
+    "query": "great acting but slow pacing",
+    "film_id": "tt0822832",
+    "vote": "like"
+  },
+  {
+    "user": "Tiago",
+    "query": "films where the audience found the story confusing",
+    "film_id": "tt1049413",
+    "vote": "dislike"
+  },
+  {
+    "user": "Tiago",
+    "query": "films where the audience found the story confusing",
+    "film_id": "tt0446029",
+    "vote": "dislike"
+  },
+  {
+    "user": "Tiago",
+    "query": "films where the audience found the story confusing",
+    "film_id": "tt0286716",
+    "vote": "like"
+  },
+  {
+    "user": "Tiago",
+    "query": "films where the audience found the story confusing",
+    "film_id": "tt0120737",
+    "vote": "like"
+  },
+  {
+    "user": "Tiago",
+    "query": "film set in an isolated and hostile environment",
+    "film_id": "tt3659388",
+    "vote": "like"
+  },
+  {
+    "user": "Tiago",
+    "query": "film set in an isolated and hostile environment",
+    "film_id": "tt0286499",
+    "vote": "dislike"
+  },
+  {
+    "user": "Tiago",
+    "query": "film set in an isolated and hostile environment",
+    "film_id": "tt0382932",
+    "vote": "dislike"
+  },
+  {
+    "user": "Tiago",
+    "query": "film set in an isolated and hostile environment",
+    "film_id": "tt1454468",
+    "vote": "like"
+  },
+  {
+    "user": "Tiago",
+    "query": "film set in an isolated and hostile environment",
+    "film_id": "tt2719848",
+    "vote": "like"
+  },
+  {
+    "user": "Tiago",
+    "query": "film set in an isolated and hostile environment",
+    "film_id": "tt5052448",
+    "vote": "like"
   }
 ]
