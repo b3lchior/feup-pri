@@ -179,15 +179,22 @@ def review_summaries_for_films(ids):
         return {}
 
 
-def downrank_disliked(docs, terms):
-    if not terms:
+def downrank_disliked(docs, terms, film_ids, shared_disliked_ids):
+    if not terms and not film_ids and not shared_disliked_ids:
         return docs
     term_set = set(terms)
+    disliked_ids = set(film_ids)
+    shared_disliked = set(shared_disliked_ids)
     for doc in docs:
         text_terms = set(TOKEN.findall((doc.get("text") or "").lower()))
         matches = len(term_set & text_terms)
         score = float(doc.get("score") or 0)
-        doc["score"] = score * max(0.25, 1.0 - 0.15 * matches)
+        factor = max(0.1, 1.0 - 0.25 * matches)
+        if doc.get("film_imdb_id") in disliked_ids:
+            factor *= 0.1
+        elif doc.get("film_imdb_id") in shared_disliked:
+            factor *= 0.2
+        doc["score"] = score * factor
     return sorted(docs, key=lambda doc: float(doc.get("score") or 0), reverse=True)
 
 
@@ -204,7 +211,8 @@ def search(payload):
     personal = [r for r in feedback if r.get("user") == user and normalize_query(r.get("query", "")) == normalized]
     liked = [r["film_id"] for r in personal if r.get("vote") == "like"]
     disliked = [r["film_id"] for r in personal if r.get("vote") == "dislike"]
-    liked_terms = terms_for_films(liked, query)
+    query_terms = set(TOKEN.findall(query.lower()))
+    liked_terms = [term for term in terms_for_films(liked, query) if term not in query_terms][:4]
     disliked_terms = terms_for_films(disliked, query)
 
     votes = defaultdict(list)
@@ -212,13 +220,17 @@ def search(payload):
         if normalize_query(row.get("query", "")) == normalized:
             votes[row.get("film_id")].append(row.get("vote"))
     consensus = []
+    shared_disliked = []
     for film_id, choices in votes.items():
         likes = choices.count("like")
+        dislikes = choices.count("dislike")
         if len(choices) >= 3 and likes / len(choices) >= 0.70:
             consensus.append(film_id)
+        elif len(choices) >= 3 and dislikes / len(choices) >= 0.70:
+            shared_disliked.append(film_id)
 
-    boosts = [f"text:{quote_solr(term)}^1.5" for term in liked_terms]
-    boosts += [f"film_imdb_id:{quote_solr(fid)}^2.0" for fid in consensus]
+    boosts = [f"text:{quote_solr(term)}^0.2" for term in liked_terms]
+    boosts += [f"film_imdb_id:{quote_solr(fid)}^1.0" for fid in consensus]
     params = {
         "query": query,
         "fields": "id,film_imdb_id,film_title,film_year,film_genres,film_tomatometer,film_audience_score,film_imdb_rating,perspective,score,text,summary",
@@ -238,7 +250,8 @@ def search(payload):
     docs = result.get("grouped", {}).get("film_imdb_id", {}).get("doclist", {}).get("docs")
     if docs is None:
         docs = result.get("response", {}).get("docs", [])
-    docs = downrank_disliked(docs, disliked_terms)[:30]
+    docs = downrank_disliked(docs, disliked_terms, disliked, shared_disliked)
+    docs = docs[:30]
     missing_summary_ids = [doc.get("film_imdb_id") for doc in docs if not doc.get("summary") and doc.get("film_imdb_id")]
     extra_summaries = review_summaries_for_films(missing_summary_ids)
     for doc in docs:
@@ -264,7 +277,8 @@ def search(payload):
         doc["film_genres"] = doc.get("film_genres") or film.get("genres", [])
         doc["review_excerpt"] = "".join(part["text"] for part in doc["review_parts"])
     return {"results": docs, "feedback_count": len(personal), "personal_terms": liked_terms + disliked_terms,
-            "consensus_count": len(consensus), "active_users": len({r.get("user") for r in feedback}),
+            "consensus_count": len(consensus), "shared_disliked_count": len(shared_disliked),
+            "active_users": len({r.get("user") for r in feedback}),
             "message": "Ranking includes your feedback and qualifying shared consensus." if boosts else "Baseline M2 eDisMax ranking. Add feedback to personalize later searches."}
 
 
@@ -280,7 +294,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         path = urlparse(self.path).path
         if path == "/api/users":
-            self.send_json(200, {"users": ["Catarina", "Sara", "João", "Tiago"]})
+            self.send_json(200, {"users": ["Catarina", "Sara", "João", "Tiago", "Random visitor"]})
             return
         if path in ("/", "/index.html"):
             body = (ROOT / "index.html").read_bytes()
