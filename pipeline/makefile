@@ -94,10 +94,13 @@ analysis: merge
 	mkdir -p $(ANALYSIS)
 	$(PYTHON) data_analysis.py
 
+signals: requirements
+	$(PYTHON) data_signals.py
+
 scrape: link
 	mkdir -p $(SCRAPED)
 	$(PYTHON) data_scrape.py
 
 .DELETE_ON_ERROR:
 
-.PHONY: all clean requirements collect imdb_spoiler rotten_tomatoes wikidata refresh inspect link wikipedia cleaning sample merge analysis scrape
+.PHONY: all clean requirements collect imdb_spoiler rotten_tomatoes wikidata refresh inspect link wikipedia cleaning sample merge analysis signals scrape

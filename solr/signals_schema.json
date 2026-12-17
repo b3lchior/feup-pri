@@ -1,0 +1,6 @@
+{
+    "add-field": [
+        {"name": "film_score_gap", "type": "pint", "indexed": true, "stored": true, "docValues": true},
+        {"name": "review_sentiment", "type": "pfloat", "indexed": true, "stored": true, "docValues": true}
+    ]
+}
