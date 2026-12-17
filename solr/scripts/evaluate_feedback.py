@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Evaluate M2, personal feedback, and three-member shared consensus."""
+"""Evaluate M2, personal feedback, and three-member shared consensus.
+
+The held-out member's votes drive the personal run; the other members' votes drive the shared
+run. Writes the metrics and each run's top 30, with the number of films nobody judged if --judged
+names the folder of judged films (unjudged films count as not relevant)."""
 
 import argparse
 import json
@@ -46,9 +50,11 @@ def terms_for_films(url, core, ids, query):
 
 def query_request(template, boosts):
     request = dict(template)
+    # text is needed to down-rank reviews that use the disliked terms
+    request["fields"] = "film_imdb_id,score,text"
     params = dict(request.get("params", {}))
     params["rows"] = 1000
-    params["fl"] = "film_imdb_id,score"
+    params.pop("fl", None)
     if boosts:
         params["bq"] = boosts
     request["params"] = params
@@ -111,6 +117,7 @@ def main():
     parser.add_argument("--members", nargs="+", default=["Catarina", "Sara", "João", "Tiago"])
     parser.add_argument("--solr-url", default="http://localhost:8983/solr")
     parser.add_argument("--core", default="reviews_improved")
+    parser.add_argument("--judged", type=Path, help="Folder of judged films per query, to count unjudged films")
     parser.add_argument("--output", type=Path, help="Output path (default: feedback_results_<held-out>.json)")
     args = parser.parse_args()
     if args.held_out not in args.members or len(args.members) < 4:
@@ -129,7 +136,7 @@ def main():
     queries = sorted(args.queries.glob("*.json"))
     output = {"held_out": args.held_out, "qrels_mode": "pooled M2 qrels (exploratory)" if args.pooled_qrels else "per-user qrels",
               "training_members": [u for u in args.members if u != args.held_out],
-              "systems": {name: [] for name in ("m2", "personal", "shared")}, "missing_qrels": [],
+              "systems": {name: [] for name in ("m2", "personal", "personal_likes", "personal_dislikes", "shared")}, "missing_qrels": [],
               "excluded_feedback_films": {}, "training_feedback_films": {}}
     averages = defaultdict(list)
     for query_file in queries:
@@ -147,6 +154,9 @@ def main():
         excluded = personal_ids
         output["excluded_feedback_films"][query_id] = sorted(excluded)
         output["training_feedback_films"][query_id] = len(training_ids)
+        output.setdefault("feedback_used", {})[query_id] = {
+            "personal_likes": sum(r.get("vote") == "like" for r in personal),
+            "personal_dislikes": sum(r.get("vote") == "dislike" for r in personal)}
 
         votes = defaultdict(list)
         for row in training:
@@ -162,9 +172,15 @@ def main():
                        if term not in query_terms][:4]
         disliked_terms = terms_for_films(args.solr_url, args.core, personal_dislike, template["query"])
         shared_disliked_terms = terms_for_films(args.solr_url, args.core, shared_disliked, template["query"])
+        output["feedback_used"][query_id].update(
+            liked_terms=liked_terms, disliked_terms=disliked_terms, consensus_films=len(consensus),
+            shared_disliked_films=len(shared_disliked), shared_disliked_terms=shared_disliked_terms)
         systems_boosts = {
             "m2": [],
             "personal": [f"text:{quote(t)}^0.2" for t in liked_terms],
+            # ablation of the personal run: the liked-term boosts alone, and the disliked-term penalty alone
+            "personal_likes": [f"text:{quote(t)}^0.2" for t in liked_terms],
+            "personal_dislikes": [],
             "shared": [f"film_imdb_id:{quote(fid)}^1.0" for fid in consensus],
         }
         qrels = read_qrels(args.qrels, qrels_user, query_id)
@@ -172,19 +188,26 @@ def main():
             output["missing_qrels"].append(f"{args.held_out}/{query_id}.txt")
             continue
         relevant = [fid for fid in qrels if fid not in excluded]
+        judged = read_qrels(args.judged, None, query_id) if args.judged else None
         for system, boosts in systems_boosts.items():
             docs = ranking(solr(args.solr_url, args.core, query_request(template, boosts)))
-            if system == "personal":
+            if system in ("personal", "personal_dislikes"):
                 docs = downrank_disliked(docs, disliked_terms, personal_dislike)
             elif system == "shared":
                 docs = downrank_disliked(docs, shared_disliked_terms, (), shared_disliked)
             ranked = [doc["film_imdb_id"] for doc in docs
                       if doc.get("film_imdb_id") and doc["film_imdb_id"] not in excluded][:30]
             result = metrics(ranked, relevant)
-            output["systems"][system].append({"query": query_id, "metrics": result,
-                                               "feedback_movies_excluded": len(excluded),
-                                               "training_feedback_films": len(training_ids),
-                                               "relevant_after_exclusion": len(set(relevant))})
+            row = {"query": query_id, "metrics": result,
+                   "feedback_movies_excluded": len(excluded),
+                   "training_feedback_films": len(training_ids),
+                   "relevant_after_exclusion": len(set(relevant)),
+                   "top30": ranked}
+            if judged is not None:
+                known = set(judged) | set(qrels)
+                row["unjudged_top10"] = sum(f not in known for f in ranked[:10])
+                row["unjudged_top30"] = sum(f not in known for f in ranked)
+            output["systems"][system].append(row)
             if result:
                 averages[system].append(result)
     output["macro_average"] = {

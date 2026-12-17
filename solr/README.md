@@ -115,6 +115,12 @@ make final-evaluate  # offline: scores every setup, writes results/final/ and re
 
 `results/final/` holds `summary.md` (main comparison, ablation, variants, fusion weight sweep, per-query AP), `rn_sequences.md` (relevant or not, top 10 of every query), `precision_recall.png` and `discussion.md`.
 
+The relevance feedback of the site (`../feedback/`) is evaluated apart, on the improved core, with each member held out in turn and the shared labels:
+
+```sh
+make evaluate-feedback  # needs Solr with reviews_improved: writes results/feedback/<member>.json and summary.md
+```
+
 ## Files
 
 ```

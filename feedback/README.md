@@ -33,7 +33,7 @@ export TMDB_ACCESS_TOKEN='your-read-access-token'
 python3 feedback/fetch_posters.py
 ```
 
-The lookup uses the IMDb IDs to find matching TMDB movies and saves only poster paths in the ignored `feedback/posters.json` file. It resumes from that cache if interrupted. Add `--limit 30` for a quick sample. The app loads poster images from TMDB only when a result has a matching poster; other films keep the built-in artwork. Poster files are not downloaded into the project. The TMDB access token stays in your shell and is never sent to the browser. The site includes TMDB attribution in its footer; see [TMDB's API FAQ](https://developer.themoviedb.org/docs/faq).
+The lookup uses the IMDb IDs to find matching TMDB movies and saves only poster paths in `feedback/posters.json`, which is committed so the site shows posters without a token. It resumes from that cache if interrupted. Add `--limit 30` for a quick sample. The app loads poster images from TMDB only when a result has a matching poster; other films keep the built-in artwork. Poster files are not downloaded into the project. The TMDB access token stays in your shell and is never sent to the browser. The site includes TMDB attribution in its footer; see [TMDB's API FAQ](https://developer.themoviedb.org/docs/faq).
 
 ## Prototype behavior
 
@@ -51,17 +51,26 @@ This is an experimental local prototype. The four profiles are labels rather tha
 
 ## Evaluate feedback (four-member holdout)
 
-Collect real likes/dislikes through the interface first. The evaluation uses the feedback from three profiles to build the shared signal, then evaluates the fourth profile. Run it once per held-out profile so every member gets a per-user result:
+Collect real likes/dislikes through the interface first. The evaluation uses the feedback from three profiles to build the shared signal, then evaluates the fourth profile. With Solr running, `make evaluate-feedback` in `solr/` runs it once per held-out profile on the shared labels in `solr/qrels` and writes `solr/results/feedback/<member>.json` and `summary.md`. To run one profile by hand:
 
 ```sh
 python3 solr/scripts/evaluate_feedback.py --held-out Catarina
-python3 solr/scripts/evaluate_feedback.py --held-out Sara
-python3 solr/scripts/evaluate_feedback.py --held-out João
-python3 solr/scripts/evaluate_feedback.py --held-out Tiago
 ```
 
-The script compares the M2 improved ranking, that member's personal feedback, and consensus from the other three profiles. Terms from liked/disliked films are taken from the five query-matching English reviews with the highest Solr scores. It uses each member's relevance judgements from `data/judging/personal_qrels/<profile>/<query-id>.txt`, with one relevant IMDb film ID per line. For example, put the held-out member's judgements for query `0001` in `data/judging/personal_qrels/Catarina/0001.txt`. These should be independent relevance assessments, not copied from the like/dislike votes. The script excludes the held-out member's own feedback films from rankings and relevant sets; training members' votes remain eligible so shared boosts and penalties can be evaluated. MAP is the mean AP across queries; P@10 and R@30 are also reported. Per-query output and the macro average are written to a profile-specific `data/judging/feedback_results_<profile>.json` file (ignored local data).
+The script compares the M2 improved ranking, that member's personal feedback, the two halves of it alone (liked-term boosts only, disliked-term penalty only), and consensus from the other three profiles. It measures feedback on the M2 keyword ranking, not on the fused final system. Terms from liked/disliked films are taken from the five query-matching English reviews with the highest Solr scores. It uses each member's relevance judgements from `data/judging/personal_qrels/<profile>/<query-id>.txt`, with one relevant IMDb film ID per line. For example, put the held-out member's judgements for query `0001` in `data/judging/personal_qrels/Catarina/0001.txt`. These should be independent relevance assessments, not copied from the like/dislike votes. The script excludes the held-out member's own feedback films from rankings and relevant sets; training members' votes remain eligible so shared boosts and penalties can be evaluated. MAP is the mean AP across queries; P@10 and R@30 are also reported. Per-query output and the macro average are written to a profile-specific `data/judging/feedback_results_<profile>.json` file (ignored local data).
 
-If member-specific relevance judgements are not ready, the existing pooled M2 qrels can be used for an explicitly exploratory comparison by adding `--qrels solr/qrels --pooled-qrels` to each command. These shared labels do not measure each user's personal relevance, so report them as pooled-query results rather than personalized effectiveness.
+If member-specific relevance judgements are not ready, the existing pooled M2 qrels can be used for an explicitly exploratory comparison by adding `--qrels solr/qrels --pooled-qrels` to each command. These shared labels do not measure each user's personal relevance, so report them as pooled-query results rather than personalized effectiveness. Add `--judged solr/judged` to count the films in each top 30 that nobody judged; they count as not relevant.
+
+### Results (shared labels, 99 votes)
+
+| Run | MAP | P@10 | R@30 |
+|---|---|---|---|
+| M2, no feedback | 0.181 | 0.535 | 0.313 |
+| Personal feedback, as on the site | 0.110 | 0.375 | 0.215 |
+| Liked-term boosts only | 0.177 | 0.540 | 0.306 |
+| Disliked-term penalty only | 0.111 | 0.385 | 0.210 |
+| Shared consensus of the other three | 0.187 | 0.540 | 0.302 |
+
+Means over the four held-out members (`solr/results/feedback/summary.md`). The disliked-term penalty causes the whole drop: the terms taken from disliked films are mostly common words ("not", "one", "all", "just", "like"), so it lowers almost every review, longer ones most, and brings in 38 to 58 unjudged films per member. Even if every unjudged film in the top 10 were relevant, its P@10 would only reach M2's. Liked-term boosts change little, and the shared consensus helps slightly, mostly on "film set in an isolated and hostile environment".
 
 The shared threshold counts votes from distinct profile/film/query records in the feedback store; each profile can cast only one current vote per film and query. With three training profiles, a shared film normally needs all three to like it to reach 70%. Record how many profiles and votes contributed when discussing results; four profiles make this a preliminary experiment, not broad evidence.

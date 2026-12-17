@@ -110,7 +110,7 @@ It is the best setup on every metric.
 - **Tuned on the test needs.** The lexical weight and the choice of chunks over whole reviews were picked on these same five needs, so the final scores are optimistic.
 - **Several judges, no agreement measure.** The labels come from different members and rounds, and no second judgement was made to measure agreement in M3. Films that match a need only partly were decided one by one, which a second judge might decide differently.
 - **Pooled recall.** Recall is relative to the films the setups return; relevant films that no setup returns are unknown.
-- **Relevance feedback** (the site's like/dislike votes) is not part of this evaluation.
+- **Relevance feedback** (the site's like/dislike votes) is not part of this evaluation. It is evaluated apart, on the improved setup and with the shared labels (`../feedback/summary.md`): personal feedback lowers MAP from 0.181 to 0.110, all of it from the disliked-term penalty, and the shared consensus raises it to 0.187.
 
 ## References to add
 

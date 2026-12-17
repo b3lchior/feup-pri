@@ -14,7 +14,7 @@ SEMANTIC_CORES := semantic_whole semantic_chunks
 
 .PHONY: all up schema populate improved improved-schema down clean trec_eval requirements pool pool-rerank evaluate rerank-timing \
 	semantic-cores embed index-semantic semantic-queries evaluate-semantic pool-semantic \
-	final-runs final-evaluate final-sheet final-apply
+	final-runs final-evaluate final-sheet final-apply evaluate-feedback
 
 all: up schema populate
 
@@ -120,5 +120,18 @@ final-sheet:
 
 final-apply:
 	./scripts/apply_judgments.py
+
+# Relevance feedback (feedback/app.py) over the improved M2 setup, each member held out in turn, scored on the
+# shared labels in qrels/. Needs Solr with the improved core. Member names are paired with their file names.
+FEEDBACK_OUT := results/feedback
+FEEDBACK_MEMBERS := Catarina:catarina Sara:sara João:joao Tiago:tiago
+
+evaluate-feedback:
+	mkdir -p $(FEEDBACK_OUT)
+	set -e; for pair in $(FEEDBACK_MEMBERS); do \
+		./scripts/evaluate_feedback.py --pooled-qrels --qrels qrels --judged judged --held-out "$${pair%%:*}" \
+			--solr-url $(SOLR) --core $(IMPROVED_CORE) --output $(FEEDBACK_OUT)/$${pair##*:}.json; \
+	done
+	./scripts/feedback_summary.py $(FEEDBACK_OUT)
 
 include m3.mk
