@@ -9,7 +9,11 @@ SOURCE := ../data/documents/reviews.jsonl
 INDEX := ../data/solr/home
 IMPROVED_CORE := reviews_improved
 
-.PHONY: all up schema populate improved improved-schema down clean trec_eval requirements pool pool-rerank evaluate rerank-timing
+EMB := ../data/semantic
+SEMANTIC_CORES := semantic_whole semantic_chunks
+
+.PHONY: all up schema populate improved improved-schema down clean trec_eval requirements pool pool-rerank evaluate rerank-timing \
+	semantic-cores embed index-semantic semantic-queries evaluate-semantic pool-semantic
 
 all: up schema populate
 
@@ -73,5 +77,33 @@ evaluate:
 
 rerank-timing:
 	./scripts/rerank.py
+
+semantic-cores: up
+	@for core in $(SEMANTIC_CORES); do \
+		curl -sf $(SOLR)/$$core/admin/ping > /dev/null || docker compose exec -T solr solr create -c $$core; \
+		curl -sf $(SOLR)/$$core/schema/fields/vector > /dev/null || \
+			curl -s --fail-with-body -X POST -H 'Content-Type: application/json' --data-binary @semantic_schema.json $(SOLR)/$$core/schema; \
+	done
+
+embed:
+	./scripts/embed_docs.py --mode whole --out $(EMB)/whole
+	./scripts/embed_docs.py --mode chunks --out $(EMB)/chunks
+
+index-semantic: semantic-cores
+	./scripts/index_semantic.py --emb $(EMB)/whole --core semantic_whole
+	./scripts/index_semantic.py --emb $(EMB)/chunks --core semantic_chunks
+
+semantic-queries:
+	./scripts/embed_queries.py --src queries/improved --out queries/semantic
+
+evaluate-semantic: semantic-queries
+	./evaluate.sh queries/semantic qrels semantic_whole results/semantic_whole
+	./evaluate.sh queries/semantic qrels semantic_chunks results/semantic_chunks
+	./scripts/compare.py results/improved results/semantic_whole results/semantic_chunks --out results/semantic
+
+pool-semantic: semantic-queries
+	./scripts/pool_sheet.py --run queries/improved:$(IMPROVED_CORE) \
+		--run queries/semantic:semantic_whole --run queries/semantic:semantic_chunks \
+		--judged queries/baseline:$(CORE) --judged queries/baseline:$(IMPROVED_CORE) --judged queries/improved:$(IMPROVED_CORE)
 
 include m3.mk

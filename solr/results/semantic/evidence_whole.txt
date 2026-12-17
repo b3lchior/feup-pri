@@ -1,0 +1,315 @@
+
+=== 0001: audiences liked the film although critics disliked it
+30 films; 0 ranked by a chunk after the first one
+ 1. Meet Joe Black (1998) tt0119643 [review/audience chunk 0, score 0.870]
+    Hey critics!  :Ppppppp. I'm sorry, but I liked the film.  My opinion is "screw the critics".  I really enjoyed the movie.  I laughed, I cried, and I empathised with the characters.  I say that makes a good movie. :)
+ 2. Newsies (1992) tt0104990 [review/audience chunk 0, score 0.866]
+    Critics need to keep intended audience in mind. I think when a lot of individuals criticize this film, they fail to realize the intended audience. I've read comments comparing this film to Casablance and Citizen Kane. Certainly this film does not encompass the same audience. It becomes readily appar
+ 3. Pulp Fiction (1994) tt0110912 [review/audience chunk 0, score 0.854]
+    I gave it a 1 out of 10. That was to lower it's stupid ridiculously high average, but to put it quite simply, I hated this movie. I didn't expect to like it, I was only watching it for Frank Whaley, but I hated this movie, really hated with it with it's various plot holes that do not make sense(watc
+ 4. The Truman Show (1998) tt0120382 [review/critic chunk 0, score 0.853]
+    Perhaps it's not fair to criticize a movie for what it isn't, but it seems like there were some missed opportunities here.
+ 5. Bright (2017) tt5519340 [review/audience chunk 0, score 0.852]
+    Hey Critics you are lousy s#@t!. This movie is a fresh air that removes smell of pile of shit we were fed in recent years. I can imagine that after a while it will be seen as cult movie. There is nothing you dislike about it, two hours of movie pasts like flash and you want more. All your blockbuste
+ 6. Star Wars: Episode I -- The Phantom Menace (1999) tt0120915 [review/critic chunk 0, score 0.851]
+    I must take issue with the intense backlash from other critics against the film.
+ 7. Raiders of the Lost Ark (1981) tt0082971 [review/critic chunk 0, score 0.851]
+    This film was also not only the subject of my very first movie review, but also the reason why I started reading movie reviews in newspapers and paying attention what the critics actually think about movies.
+ 8. Gone Girl (2014) tt2267998 [review/audience chunk 0, score 0.848]
+    Unsure why this movie has so many negative reviews..... Quite honestly, this was one of the best movies I've ever had the privilege of seeing. Not sure why there are so many negative reviews.. It seems to me that most of the negative reviewers are trying not to "follow the crowd," and seem unique in
+ 9. Grown Ups 2 (2013) tt2191701 [review/audience chunk 0, score 0.848]
+    The first actually funny movie i have seen this summer and critics hate it because the "plot is boring" ? it's  COMEDY!. I loved this movie! It put a smile on my face from the very first 5 minutes and throughout the entire movie with various times making everybody in the theater laugh out loud. Sure
+10. Passengers (2016) tt1355644 [review/audience chunk 0, score 0.846]
+    Critics Are Correct. Yeah, it's not a great movie. It's entertaining because you keep waiting for something to happen. It doesn't. The feelings are predictable. It's wildly unbelievable. The developing plot is not very complex. The only thing that makes it watchable is the high-profile cast; otherwi
+11. Collateral Beauty (2016) tt4682786 [review/audience chunk 0, score 0.846]
+    Critics need to get a life. Negative reviews kept me out of the theater. Thankfully my mom talked me into watching this. What a beautiful, heartbreaking, well written nearly perfect movie. And the soundtrack is gorgeous and rips your heart out. There is nothing negative to be said. The performances 
+12. Guardians of the Galaxy Vol. 2 (2017) tt3896198 [review/audience chunk 0, score 0.845]
+    It's OK not to like a movie. It seems that people are convinced they have to agree with the hype and say they liked a movie instead of giving an honest opinion. This movie was not good, IMO. The first hour was OK...but after that it became a huge mess and ran 45 minutes longer than it needed to. The
+13. Little Miss Sunshine (2006) tt0449059 [review/critic chunk 0, score 0.844]
+    I realize that sometimes film critics become a little too effusive in their praise for a movie. But in this case, the enthusiasm is justified ---- this is one little gem of a film!
+14. Life as a House (2001) tt0264796 [review/audience chunk 0, score 0.844]
+    Why don't critics like this movie?. Ok, I have been to see "Life as a House" twice now.  And I have to say, I don't understand why it has had such a negative critical reception.  It is a wonderfully acted film.  All of the main roles are very well covered. It's beautifully photographed.  In fact, it
+15. Team America: World Police (2004) tt0372588 [review/critic chunk 0, score 0.844]
+    Many other critics have praised it, but I find it hard to enjoy a film so offensive. Be sure to keep kids away.
+16. The Greatest Game Ever Played (2005) tt0388980 [review/critic chunk 0, score 0.843]
+    ...the film is so well made, the acting so good, the period so well captured, and the photography so captivating that it's hard not to like it.
+17. The Greatest Showman (2017) tt1485796 [review/audience chunk 0, score 0.842]
+    Critics were Wrong. Never written a movie review in my life but i couldn let this amazing movie get bashed by some critics. The so-called "professional" reviewers were wrong. i dont have any word to describe this amazing movie.
+18. The Emperor's New Groove (2000) tt0120917 [review/critic chunk 0, score 0.842]
+    It's a hard film to dislike. Even if there may be few outright laughs, the story keeps a smile on your face.
+19. Magnolia (2000) tt0175880 [review/audience chunk 0, score 0.842]
+    like life, you get out what you put in.... When i watched this film i knew that it would be the type of film that would polarise all those who saw it, there would be many who would love it and many who would not. That is easy to justify when you see how many comments that exist for this film, and ye
+20. Bicycle Thieves (1949) tt0040522 [review/critic chunk 0, score 0.840]
+    Both heart- and groundbreaking. But you can't help but wonder if the film wouldn't benefit from a little criticism; critics would.
+21. Mulholland Dr. (2001) tt0166924 [review/audience chunk 0, score 0.838]
+    a masterpiece. It seems to me that there is a sort of ongoing fight between people that have been genuinely moved by the film, gushing about it, and people who hated the film and think that anyone who liked it is saying they 'get it' to feel intellectually superior to those who didn't like it (this 
+22. Adaptation (2003) tt0268126 [review/audience chunk 0, score 0.838]
+    So overrated it makes my  head spin. Ok, this movie is probably better written and more original than the average movie today, but tht isn't saying much.  The amount of lavish praise given this film is so excessive it is simply beyond my understanding. I could name any number of movies that are more
+23. Lawrence of Arabia (1962) tt0056172 [review/audience chunk 0, score 0.837]
+    A History lesson. A History lesson - no, not about the Arabs and WW I - about film history and the history of film criticism and possibly public taste in film.How could such a mind numbing film win so many awards and draw the crowds that it did? Possibly, the public is influenced by critics and awar
+24. Hackers (1995) tt0113243 [review/audience chunk 0, score 0.837]
+    A dissenting opinion. I feel compelled to offer my take on this film. I found it unwatchable - well, I watched about half of it and then turned it off. All the other reviews give it way too much of a break, IMO. The sheer number of inaccuracies, stereotypes, and clichés is overwhelming, and cumulati
+25. Saw (2004) tt0387564 [review/critic chunk 0, score 0.836]
+    Some misguided critics are praising the film for its originality. Instead, it ought to be condemned as nothing less than Nazi filmmaking.
+26. Night at the Museum (2006) tt0477347 [review/audience chunk 0, score 0.835]
+    Don't listen to the critics!. You know, I think that the critics have forgotten why people go to the movies. From what I have read, back during the depression, people went to the movies to forget their troubles, to get away from the real world (at least for the time the movie lasted) and to dream, t
+27. Ender's Game (2013) tt1731141 [review/critic chunk 0, score 0.835]
+    The film has been designed to appeal to the very instincts it pretends to criticise. How else to deliver the spectacle and thrills considered vital to the movie's prospects with its target demographic?
+28. The Fountain (2006) tt0414993 [review/audience chunk 0, score 0.835]
+    shush. From beginning to end, one of the most quiet movies I have ever seen. Nothing even comes close. It took me 3/4 of the movie to eat my kid's reel meal sized popcorn because every time I put my hand in the bag it could be heard all over the theater. I have read the reviews, and many people love
+29. No Country for Old Men (2007) tt0477348 [review/critic chunk 0, score 0.834]
+    Sure to wow the critics, but no movie for the masses.
+30. Justice League (2017) tt0974015 [review/audience chunk 0, score 0.834]
+    You gotta watch it before criticizing. The movie is good, and it shows how Americans are influenced by critics... a shameful fact. Please, before criticizing it, see it for yourself.It is worth the ticket. (---SPOILER---- the Superman vs the league scene is amazing)
+
+=== 0002: films about coping with grief and the loss of a loved one
+30 films; 0 ranked by a chunk after the first one
+ 1. The Piano (1994) tt0107822 [review/critic chunk 0, score 0.855]
+    A melancholy film exploring the despair and passion that arises from difficult situations.
+ 2. P.S. I Love You (2007) tt0431308 [review/audience chunk 0, score 0.849]
+    PS I love you is a controversial Film. I give it a ten, but. I've read perhaps two-dozen reviews on this film. People either like it or they hate it: very few are in the middle.There are those who have lost mates and those who are going to perhaps and those who have not lost anyone, or have not said
+ 3. The Godfather, Part II (1974) tt0071562 [review/critic chunk 0, score 0.846]
+    This is quite simply one of the saddest movies ever made, a tale of loss, grief and absolute loneliness, an unflinching stare into the darkest moral abyss.
+ 4. Collateral Beauty (2016) tt4682786 [review/audience chunk 0, score 0.844]
+    Beautiful movie about Grief and Loss. Collateral Beauty captures the feelings of loss, grief and hopelessness so very well. I lost my wife 6 months ago and Will Smith does such a good job of portraying the inner turmoil and struggle to find meaning in life. Putting effort into useless tasks like sta
+ 5. Blue Valentine (2011) tt1120985 [review/audience chunk 0, score 0.844]
+    Wallowing in Depression. This is a movie about unhappy people wallowing in their unhappiness. I kept expecting something to happen, but it never does. It is slow and boring. None of the characters have any qualities that make us want to care about what happens to them. They appear to all be losers a
+ 6. My Father and My Son (2005) tt0476735 [review/audience chunk 0, score 0.843]
+    An emotional roller-coaster of epic proportions!. Very rarely can you find a movie that can make a person shed tears of sorrow one minute, then laugh out loud the next. This is a heart wrenching tale that will make people look at themselves and how they can better their own family units. Viewers wil
+ 7. Superman Returns (2006) tt0348150 [review/critic chunk 0, score 0.842]
+    The saddest, most desperately lonesome and melancholy mainstream film in recent memory.
+ 8. Click (2006) tt0389860 [review/audience chunk 0, score 0.838]
+    I haven't cried in a movie this much.. seriously.. sometimes it surprises me how people forget how short life is! it can be over in a second or in hundred years time, but still..too short, maybe because the speed of the way life goes that you can't look around you, or worse behind you to see the peo
+ 9. Hachiko: A Dog's Story (2010) tt1028532 [review/audience chunk 0, score 0.837]
+    If you cherish a quality story, don't miss this.. My wife and I just watched this film. I've been brought to tears through quite a few movies in 50 years, but I have to agree with my wife when she stated with the puffiest eyes I've ever sen on her, "That was the saddest damn movie I've ever seen."Wh
+10. Manchester by the Sea (2016) tt4034228 [review/audience chunk 0, score 0.832]
+    A devastated man. The story of a man with life torn by successive misfortunes and who behaves himself with a strong emotion most often disguised and repressed but exploding now and then. A movie that intrinsically has much to do with us human beings and with our individual, social and familiar react
+11. Never Let Me Go (2010) tt1334260 [review/critic chunk 0, score 0.831]
+    A film that wants to cry, but can't remember how.
+12. Forrest Gump (1994) tt0109830 [review/audience chunk 0, score 0.831]
+    Forrest Gump. This movie is very emotional and suspenseful. The movie is also very sad. Some of the parts of the movie brought about a couple of tears to my eyes. The saddest part of the movie that triggered a couple tears was when Forrest Gump and his comrades were fighting in the war and he watche
+13. Four Weddings and a Funeral (1994) tt0109831 [review/audience chunk 0, score 0.831]
+    A film about life - that's what's so funny and sad about it.... Four Weddings and a Funeral is one of the few films which could, even in all its strange variations, happen just next door (maybe except for those huge garden parties, that is...). It is about life - about friendship, love, dysfunctiona
+14. The Fountain (2006) tt0414993 [review/critic chunk 0, score 0.831]
+    One of the year's best films, an emotionally honest drama steeped in love and loss.
+15. The Pagemaster (1994) tt0110763 [review/critic chunk 0, score 0.828]
+    A sad and dreary film.
+16. The Lovely Bones (2010) tt0380510 [review/audience chunk 0, score 0.827]
+    A shallow and dishonest exploration of grief and loss.  "Chicken Soup for the Grieving Soul."  Poorly conceived on every level.. Grief is a solemn subject for a film, one which requires a delicate touch. A film which hopes to portray grief in a meaningful way should ideally contain good dialogue, me
+17. Lion (2017) tt3741834 [review/critic chunk 0, score 0.826]
+    An emotional film that will make the viewer shed a tear, without being manipulative.
+18. Bitter Moon (1994) tt0104779 [review/audience chunk 0, score 0.825]
+    A VERY tragic story about broken love.... WOW...This is without doubt one of the most HUMAN films I have ever seen.A totally gripping and tragic tale of Fools falling in Love... Only to fall out of it again... TRAGICALLY...I'm a man, who is NOT afraid to admit that he cried at the end of this film..
+19. Grave of the Fireflies (1988) tt0095327 [review/audience chunk 0, score 0.825]
+    Saddest movie I have ever seen.. I am writing this so that other people aren't caught off guard as I was. Be aware, this is an unbelievably tear-jerking movie. Thank god I was alone when I watched it, as it is usually embarrassing for a guy to be weeping like a little child. That said, it was a very
+20. The Pianist (2003) tt0253474 [review/critic chunk 0, score 0.823]
+    A movie of riveting power and sadness.
+21. It Follows (2015) tt3235888 [review/critic chunk 0, score 0.822]
+    This is a ghost film whose strength is in the overwhelming air of melancholy. Nothing is scarier, or sadder, than when you have to look back over your shoulder all your life.
+22. Paris, Texas (1984) tt0087884 [review/critic chunk 0, score 0.821]
+    A deeply affecting film about family, separation, loss and a man's last act of repentance.
+23. The Notebook (2004) tt0332280 [review/critic chunk 0, score 0.821]
+    A sentimental film filled with flashbacks and clichés.
+24. The Sixth Sense (1999) tt0167404 [review/critic chunk 0, score 0.821]
+    A poignant study of the searing pain caused by loss, this all-too-human horror film provokes tears as well as fears.
+25. Beautiful Girls (1996) tt0115639 [review/audience chunk 0, score 0.820]
+    the first word I think of is PATHETIC. A high school reunion for a small town suburb somewhere in the east U.S. Good acting by Rosie O'Donnell, although she always plays the same character. Matt Dillon is okay, although we've seen him do this character hundreds of times. Timothy Hutton is okay, alth
+26. Cast Away (2000) tt0162222 [review/audience chunk 0, score 0.818]
+    tear jerker. This is one of the saddest theme I've ever seen on TV. I usually give comments at parts of film, but during the last scenes I was speechless. To lose someone, have that someone in your heart always, strive to be with that someone again...just to lose her all over again....unimaginable..
+27. Hulk (2003) tt0286716 [review/critic chunk 0, score 0.818]
+    ...a melancholy film.
+28. Monster's Ball (2002) tt0285742 [review/audience chunk 0, score 0.818]
+    Tears in my eyes. CONTAINS SPOILERS It has been a long time since I cried over a movie, let alone cried multiple times during the same movie.  One of my best friends committed suicide when I was in high school and I relived the moment I found out when I saw Heath Ledger's character kill himself.  I 
+29. Life as a House (2001) tt0264796 [review/audience chunk 0, score 0.817]
+    One of the best movies ever made!. If you enjoy movies that involve compassion which also have a great sound-track, look no further!  This may very well be one of the best movies ever made!  The music is great and the acting is perfect.  If you like a good cry, look no further!  Don't get me wrong, 
+30. My Girl (1991) tt0102492 [review/audience chunk 0, score 0.817]
+    The Sadness Film. The film was made in 1991,and seem like oldies.but the true is extremely very good story,if you don't see it before. The screenplay wasn't very easy to understand. And the characters who plays make the film very entertaining.specially Anna Chlumsky as Vada Sultenfuss.She make bring
+
+=== 0003: great acting but slow pacing
+30 films; 0 ranked by a chunk after the first one
+ 1. Harry Potter and the Order of the Phoenix (2007) tt0373889 [review/critic chunk 0, score 0.856]
+    Both slow and hurried. A lot of fine actors get little screen time, but it gets the job done.
+ 2. Ran (1985) tt0089881 [review/critic chunk 0, score 0.851]
+    Perfectly paced and beautifully directed with some simply superb acting.
+ 3. The Notebook (2004) tt0332280 [review/critic chunk 0, score 0.845]
+    It just feels so routine, and director Nick Cassavetes' pacing is so sluggish the film feels longer than it is.
+ 4. Fury (2014) tt2713180 [review/critic chunk 0, score 0.839]
+    Terrific acting and action sequences offset the slow spots and keep this from tanking.
+ 5. Sleeping With the Enemy (1991) tt0102945 [review/audience chunk 0, score 0.837]
+    Slow Moving:. This was an interesting plot and the acting was fairly good, but the the movie was very slow moving, to the point that it was hard to stay interested in the story line.  Patrick Bergin makes a very good heavy.  Julia Roberts always demands respect, even in this early effort.
+ 6. The Crying Game (1993) tt0104036 [review/critic chunk 0, score 0.833]
+    If you're waiting for something explosive to happen, that may be the case, but if you're absorbing the meticulous and subtle character interaction, the pacing is perfect.
+ 7. Flatliners (2017) tt2039338 [review/critic chunk 0, score 0.833]
+    The pacing sucks. This movie is 20 minutes too long, and you feel it at the end.
+ 8. Frequency (2000) tt0186151 [review/critic chunk 0, score 0.831]
+    The film is fast paced.
+ 9. Gangs of New York (2002) tt0217505 [review/audience chunk 0, score 0.831]
+    Disppointingly slow. Lead character was wet, the plot kept building up a bit only to fall back down. Constant setbacks in the storyline never actually let the film go anywhere.Great use of soundtrack.Overall very slow, rather tedious, film.
+10. Love Actually (2003) tt0314331 [review/critic chunk 0, score 0.830]
+    The pacing's off in places as well, and the movie is flabby and lightweight, feeling every bit as long as its 130 minutes. But the performances are quite good.
+11. Iron Man (2008) tt0371746 [review/critic chunk 0, score 0.829]
+    The pace is good, not frantic, not "oh god we have to get to the explosions or we're gonna lose them" %u2013 and the actors are all above average at least. (Our leads are no strangers to the Oscar nomination process.)
+12. My Cousin Vinny (1992) tt0104952 [review/critic chunk 0, score 0.828]
+    The pacing is brisk and the energy of the performances is so palpable that even at its silliest and most contrived, the film is enjoyable.
+13. John Wick (2014) tt2911666 [review/audience chunk 0, score 0.828]
+    Uneven and long but plenty of good ingredients. John Wick might be the most uneven film I've seen in 2014. The premise is good and the film well-constructed but the pacing is poor. It takes far too long for the action to kick in. The first hour is all setup, with characters repeatedly telling each o
+14. Barry Lyndon (1975) tt0072684 [review/audience chunk 0, score 0.828]
+    One of Kubrick's best and most misunderstood. Not his best(2001), but Barry Lyndon is a beautiful film that is so easily dismissed. I am fond of Stanley Kubrick's movies, and I honestly think Barry Lyndon is one of his best. I am not sure about it being underrated, but it is almost certainly misunde
+15. Rise of the Planet of the Apes (2011) tt1318514 [review/critic chunk 0, score 0.828]
+    The running time is efficient, the direction is clean, the story is simple but resonant, the effects are understated yet impressive, and the near-wordless star of the show puts on an acting clinic.
+16. The Sixth Sense (1999) tt0167404 [review/critic chunk 0, score 0.827]
+    One of the film's main problems is its pacing; it craws sluggishly along the entire picture while the audience suspensefully waits for something to happen.
+17. Blues Brothers 2000 (1998) tt0118747 [review/critic chunk 0, score 0.827]
+    The pacing is good, no scene is so long that it bogs down, and there are enough musical interruptions to keep things humming along.
+18. Revolutionary Road (2009) tt0959337 [review/critic chunk 0, score 0.827]
+    The acting is amazing but the story is one long drive to despair
+19. Source Code (2011) tt0945513 [review/critic chunk 0, score 0.825]
+    Fantastic pacing, an excellent performance by Gyllenhaal and smart storytelling make this a wonderful film.
+20. The Fugitive (1993) tt0106977 [review/critic chunk 0, score 0.819]
+    The pacing is terrific and the action always kept on a realistic level, even when it's clearly over the top.
+21. The First Wives Club (1996) tt0116313 [review/critic chunk 0, score 0.819]
+    Fast and funny, with terrific turns by the lead players, as well as a number of memorable supporting roles filled with familiar faces.
+22. Mixed Nuts (1994) tt0110538 [review/audience chunk 0, score 0.818]
+    Slow Moving & Boring. This is an incredibly abysmal film.  From the cast & the creators it had heaps of promise, but it failed to deliver on every level.  Filled with unfunny characters, unbelievable scenarios and flat acting, this is one film to avoid.  It felt like it went for about 3 hours, the c
+23. Die Another Day (2002) tt0246460 [review/critic chunk 0, score 0.817]
+    This is one of the sillier Bonds, but the actors seem to be having fun, the pace is quick, and there's a lot to look at. At least it's not a bore like Tomorrow Never Dies.
+24. Mission: Impossible 2 (2000) tt0120755 [review/audience chunk 0, score 0.817]
+    Fast paced action packed. great effects with tom cruise doing some incredible stunts delightful special effects and fast paced action but the story line is totally rubbish and really should not have bothered as this storyline has been repeated in so many different films that it is really predictable
+25. Emma (1996) tt0116191 [review/critic chunk 0, score 0.816]
+    Although it is a very fine film, I found the pace a little slow in places as it wandered off the mark.
+26. What Happened to Monday (2017) tt1536537 [review/audience chunk 0, score 0.815]
+    Fast paced action. I did not have high expectations for this movie, but after I watched it I realized it's a great action film. The soundtrack was also key for the action scenes.Many fast paced action scenes one after the other, acting was pretty good, S/FX was great in having the lead actress playi
+27. The Chronicles of Narnia: The Lion, the Witch and the Wardrobe (2005) tt0363771 [review/critic chunk 0, score 0.815]
+    Overlong, poorly paced and woodenly acted.
+28. Clerks (1994) tt0109445 [review/audience chunk 0, score 0.815]
+    Great script, but barebones with terrible acting. Just one question - why do all the actors in this film say their lines too quickly and with no emotion?  Maybe they're trying to look cool and just not succeeding.  Maybe the script was too long and they're trying to fit it into a neat, 1.5 hour time
+29. Speed (1994) tt0111257 [review/audience chunk 0, score 0.814]
+    An excellent action film in which the pace never lets up.. "Speed" is pure action.  The film relies more on thinking of obstacles for its protagonists than on a real story, but in this case it actually works. The characters are interesting (Dennis Hopper is terrific as usual), the stunts are spectac
+30. Manchester by the Sea (2016) tt4034228 [review/audience chunk 0, score 0.813]
+    Too slowly too slow slow slow WHY. Well another 60 minute movie in a 2 plus hour FILM! I am starting to think there is a fundamental sea change kind of thing happening, where movie makers confuse elapsed time with increased drama. It is a good story. It is presented clearly.I think several scenes co
+
+=== 0004: films where the audience found the story confusing
+30 films; 0 ranked by a chunk after the first one
+ 1. The Others (2001) tt0230600 [review/audience chunk 0, score 0.822]
+    Deja Boo. As the lights dimmed in the theatre, I was prepared for Gothic mystery, the supernatural, and some good story telling.  To my surprise, I discovered that I was not seeing one film, but a combination of three that came to mind almost immediately.  Take "The Innocents" (1961) mix with "The S
+ 2. Hell or High Water (2016) tt2582782 [review/audience chunk 0, score 0.817]
+    Not my kind of Movie. I always judge a film by the story and how it is told to the audience. I really like intense stories, this is NOT one of them. The pace is lacking all over the place, the score keeps the story stuck in first gear, the dialogue lacks depth, the comedic relief is tasteless with o
+ 3. Magnolia (2000) tt0175880 [review/audience chunk 0, score 0.816]
+    Used a premise to setup the movie and then went to a completely different direction.. They misguide you by telling you what to look out for in the movie and then three hours later they fail to deliver what they promised.If you are making a movie with a motive then say it out loud and let people deci
+ 4. Crash (2005) tt0375679 [review/audience chunk 0, score 0.815]
+    A so so movie. I sat down to watch this movie with and open mind, and after watching it for a while I could not get my mind to keep up with all the different stories this film was taking. I guess I do not like movies that are tell 5 or 6 different stories and switching back in forth between all of t
+ 5. The Dreamers (2004) tt0309987 [review/audience chunk 0, score 0.814]
+    film on film?. It's hard to write something about this film that isn't a spoiler since the film is so complicated and interwoven, yet, ironically, I believe a full accounting of the details of the film could not spoil it as it is a work unto itself and the details of the movie, strangely enough, see
+ 6. The Curious Case of Benjamin Button (2008) tt0421715 [review/audience chunk 0, score 0.814]
+    A story inspired by F. Scott Fitzgerald's story.. Let's get the bad stuff out of the way first. One, the movie WAS too long and a good 30 minutes could have been lopped off easily. Second, if you are going to use actual places, events, and people then make sure the history is correct. Third, and I a
+ 7. It Follows (2015) tt3235888 [review/audience chunk 0, score 0.814]
+    Different, but plot and acting do not live up to the cinematography. It's good to see a movie which is clearly made by a team that still sees cinema as an art form, rather than nothing more than a cynical way to part people from their money. The presentation is spooky, weird, and atmospheric; the mu
+ 8. Wild Things (1998) tt0120890 [review/audience chunk 0, score 0.813]
+    Mind twister. This movie turns your head around so many times that is hard to keep track of things after a while. What starts out easy turns out to be a wild and complicated plot. Unfortunately the audience is tricked by cheating once in a while. Definitely stay through the credits though if you wan
+ 9. Spotlight (2015) tt1895587 [review/audience chunk 0, score 0.812]
+    Shinning lights. What most journalistic movies have in common is a large number of characters and a lengthy chain of events which make the story really difficult to follow. And since the drama is mostly formed by dialogues, a boring movie is what audience expect from this genre. Take for instance a 
+10. Silent Hill (2006) tt0384537 [review/audience chunk 0, score 0.812]
+    I want my time back.. Oh, please, viewer... Won't you please see me as a deep and creative filmmaker? No. I won't. I watched the whole thing from beginning to end, and after the first 15 minutes, I found myself thinking, "self, there's a difference between a complex, interesting film, and a vague an
+11. Sin City (2005) tt0401792 [review/audience chunk 0, score 0.810]
+    First rule of film:  show don't tell.. For months I have watched the trailers, the making of specials, read the graphic novel, listened to the "this movie is going to be awesome" and I fell into the deepest marketing trap ever by a single film. Then Friday April 1st, April fool's day, came along. I 
+12. Scott Pilgrim vs. the World (2010) tt0446029 [review/audience chunk 0, score 0.806]
+    People need to lighten up. Some people may not get the whole idea of the movie and its style, which is fine, but does not make the movie bad.Yes it is about video games, but even more, its about the setting. A basement-band with your friends in high school, girlfriends, ex boyfriends and girlfriends
+13. Rashomon (1951) tt0042876 [review/audience chunk 0, score 0.806]
+    Ultimate dismissal of objective truth.... I oftentimes wonder, upon seeing classic films like this, what the atmosphere would have been like in a 1950s movie theatre that had just shown the film. I would imagine that viewers would have experienced the same feelings that I experienced after watching 
+14. The Village (2004) tt0368447 [review/audience chunk 0, score 0.805]
+    Twilight Zone type story, but slow in telling it. The underlying premise of this story has been addressed before, as long ago as Twilight Zone, and would have been better off in a shorter format like the Zone. The movie has some merit, but because of the feature length duration of the film to get ac
+15. Eternal Sunshine of the Spotless Mind (2004) tt0338013 [review/audience chunk 0, score 0.805]
+    Don't waste your time.. One of those pseudo-artsy Europaean movies in which people walk around, stare, pick up certain items, comment on them and leave them be elsewhere. Except it is American.Oooh, a zoom to a pointless little thing in the background. Oooh, poetic commentary. Oooh, somebody cries. 
+16. The Truman Show (1998) tt0120382 [review/audience chunk 0, score 0.804]
+    Nice. Okay, John Thomas, you are partly right. But with little hints that are not too visible, people might think that it was rushed through writing. That is a good twist, though.Anyway, this is a fine film. The story takes something that lots have suspected (they are always watched), puts on it som
+17. The Room (2004) tt0368226 [review/audience chunk 0, score 0.804]
+    Educational. This film should be used in film schools to show all the possible wrong things that could end up in a film and how they might be corrected. Examples:1. How could Johnny's dialog have been written to sound like it was being spoken by a human?2. How could the alley set have been designed 
+18. The Paperboy (2012) tt1496422 [review/audience chunk 0, score 0.804]
+    Good. A reporter returns to his Florida home-town to investigate a case involving a death row inmate. My first impression: From an artistic standpoint, there were some plot elements and character developments I didn't think were totally needed. They do however drive the story, which seemed to be the
+19. Memento (2001) tt0209144 [review/audience chunk 0, score 0.803]
+    VERY Confusing. I guess the movie was technically well made - but watching it required way too much  concentration. When it was over I STILL did not know what the real story was supposed  to be.I watch movies to be entertained. This movie failed at that task!
+20. Mad Max: Fury Road (2015) tt1392190 [review/audience chunk 0, score 0.802]
+    One. More. Time!. I'm at a loss to explain what movie the rest of the world is seeing. Halfway through this film I turned to my wife and said "surely this is almost over?" Then it proceeded to go all the way back to the beginning in reverse. Not certain this can even be called a movie. A movie has a
+21. The Help (2011) tt1454029 [review/audience chunk 0, score 0.802]
+    Compelling story about racial prejudices. It avoids sentimentality, and keeps our attention throughout the full 146 minutes. I was a bit reluctant to book tickets for this movie, as I assumed a bittersweet story. And that it was screened in one of those multiplex, popcorn riddled theaters did not he
+22. Michael Clayton (2007) tt0465538 [review/audience chunk 0, score 0.802]
+    Beginnings, Middles, and Endings. It's next day, and this first-time viewer can only articulate a baffling impression, rather than an analysis, of this movie-going experience and this current tendency when making movies. Michael Clayton, executive produced and starring George Clooney, and produced b
+23. Girl With a Pearl Earring (2004) tt0335119 [review/audience chunk 0, score 0.801]
+    Cinematically, Unsuccessful.. I generally love movies made on historical backdrops. But I felt something wrong with "Girl with a pearl earring" from the beginning. Some art loving viewers have mentioned that people who do not have an interest in art may feel this film boring (due to their ignorance?
+24. We Need to Talk About Kevin (2011) tt1242460 [review/audience chunk 0, score 0.801]
+    How not to tell a story... From the first scene to the last, we're bombarded with what seems to be the hallucinating visions of the mother.It's just flashes from one place to another, as if you're taking a tour inside that troubled mind(the mother's) but without a guide or pamphlet to tells you what
+25. Sucker Punch (2011) tt0978764 [review/audience chunk 0, score 0.800]
+    please read and don't watch. some good visuals, but besides that a dare i say it, story and the term used very loosely was just stretched way to far, then lots of visuals chucked in which have no relevance to the story what so ever.I suppose this could have been a good film, but it wasn't it seems t
+26. Babel (2006) tt0449467 [review/audience chunk 0, score 0.800]
+    Not to be Missed. I consider this to be one of the best movies I've ever seen and I attend every Film Festival.The screenplay is original. The film is moving, challenging, gripping, unsettling and lingers with you long after you finish seeing it.I loved the way the pieces of the puzzle connecting th
+27. The Man From Earth (2007) tt0756683 [review/audience chunk 0, score 0.799]
+    Good Story Not Great Film Making. This film is a story telling film in the form of narrative and discussion. The story is told my a Man who claims to be 14000 yrs old since the age of cavemen (cro mag-nun). The discussion come from his friends on the day of his leaving, all are friends from his plac
+28. The Purge (2013) tt2184339 [review/audience chunk 0, score 0.799]
+    Sort of a cliché. I started watching and only 30 minutes into the movie I wanted to pull my hair out. The characters have a personality that everyone saw in a some movie, -The stupid boy. -The stupid teenager. -The dad that tries to save his family and then decides he's doing the wrong thing after h
+29. The Sixth Sense (1999) tt0167404 [review/audience chunk 0, score 0.799]
+    Stupendous surprise!. This movie really caught me by surprise! I saw it in a theatre on the big screen when it was first released and only knew that it dealt with the problems of a special young child.I watched the introductory scenes, trying, as I always do, to absorb all of the clues. In a really 
+30. I Am Legend (2007) tt0480249 [review/audience chunk 0, score 0.799]
+    another story filled with effects. Every time a Hollywood blockbuster is released i hold my breath to see which story/book they can destroy with visual effects and the complete absence of cinematography aiming directly to the video games market. And yet another time they have made it!! From the begi
+
+=== 0005: film set in an isolated and hostile environment
+30 films; 0 ranked by a chunk after the first one
+ 1. 28 Days Later (2003) tt0289043 [review/critic chunk 0, score 0.798]
+    Set in an evacuated London decimated by a virus, the film, shot with nerve-frying effectiveness on digital video -- creeps you out big-time.
+ 2. Snowpiercer (2014) tt1706620 [review/critic chunk 0, score 0.797]
+    A movie that sets ground between an action movie and a reflective film.
+ 3. Collateral Beauty (2016) tt4682786 [review/critic chunk 0, score 0.788]
+    It is very difficult to suggest to fiercely avoid a film, but just imagine that this film is a dangerous creature. Get close at your own risk, that is if you are brave enough.
+ 4. Public Enemies (2009) tt1152836 [review/critic chunk 0, score 0.787]
+    An experimental film masked as a studio blockbuster
+ 5. Finding Neverland (2004) tt0308644 [review/critic chunk 0, score 0.786]
+    An unusual little film.
+ 6. Signs (2002) tt0286106 [review/critic chunk 0, score 0.785]
+    A film of unwavering weirdness and intensity.
+ 7. The 400 Blows (1959) tt0053198 [review/critic chunk 0, score 0.782]
+    An engaging, moving film.
+ 8. Everest (2015) tt2719848 [review/critic chunk 0, score 0.782]
+    A very conventional disaster film.
+ 9. Mulholland Dr. (2001) tt0166924 [review/critic chunk 0, score 0.781]
+    A gorgeous film, resplendent in its mysterious images.
+10. Alien (1979) tt0078748 [review/critic chunk 0, score 0.776]
+    A beautiful, quiet, and amazingly poetic film visually that lets its shots linger and build a mood of genuine isolation and dread.
+11. The Fifth Element (1997) tt0119116 [review/critic chunk 0, score 0.776]
+    A highly involving and mesmerizing film.
+12. Lincoln (2012) tt0443272 [review/critic chunk 0, score 0.775]
+    A film as absorbing and unassuming as the central character.
+13. Memories of Murder (2003) tt0353969 [review/critic chunk 0, score 0.774]
+    A mesmerizing film.
+14. Monster's Ball (2002) tt0285742 [review/critic chunk 0, score 0.773]
+    A subtle, restrained film.
+15. Paterson (2016) tt5247022 [review/critic chunk 0, score 0.773]
+    A film where the director impregnates each scene with a romantic stillness and a tendency to a static camera.
+16. The Remains of the Day (1993) tt0107943 [review/critic chunk 0, score 0.772]
+    A solid film.
+17. The Brothers Grimm (2005) tt0355295 [review/critic chunk 0, score 0.772]
+    A mishmash of a film that flies off in far too many different directions.
+18. Oldboy (2003) tt0364569 [review/critic chunk 0, score 0.771]
+    A discomfiting film, but a stunningly-twisted artistic endeavour.
+19. Sunrise (1927) tt0018455 [review/critic chunk 0, score 0.771]
+    A textbook of silent film techniques and astounding black-and-white cinematography...
+20. The Wedding Singer (1998) tt0120888 [review/critic chunk 0, score 0.771]
+    The movie is a tame affair, shot on calm, manicured streets; the interiors are decorated in pastels.
+21. The Passion of the Christ (2004) tt0335345 [review/critic chunk 0, score 0.770]
+    A very specific film made for a very specific audience.
+22. Into the Wild (2007) tt0758758 [review/critic chunk 0, score 0.770]
+    A personal film in the best sense of the word.
+23. The Boy in the Striped Pajamas (2008) tt0914798 [review/critic chunk 0, score 0.770]
+    A harrowing, unforgettable film. I highly recommend it.
+24. Road to Perdition (2002) tt0257044 [review/critic chunk 0, score 0.770]
+    The film is quiet, threatening and unforgettable.
+25. Andrei Rublev (1973) tt0060107 [review/critic chunk 0, score 0.769]
+    A strange and most challenging film
+26. Life of Pi (2012) tt0454876 [review/critic chunk 0, score 0.769]
+    A film both wonderful and frustrating -- and about in equal measure.
+27. The Shawshank Redemption (1994) tt0111161 [review/critic chunk 0, score 0.769]
+    This is an engagingly simple, good-hearted film, with just enough darkness around the edges to give contrast and relief to its glowingly benign view of human nature.
+28. City of God (2004) tt0317248 [review/critic chunk 0, score 0.768]
+    A dazzling film with deeply disturbing images.
+29. The Hours (2003) tt0274558 [review/critic chunk 0, score 0.768]
+    A compelling, moving film that respects its audience and its source material.
+30. Insomnia (2002) tt0278504 [review/critic chunk 0, score 0.767]
+    An artful, intelligent film that stays within the confines of a well-established genre.
