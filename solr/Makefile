@@ -13,7 +13,8 @@ EMB := ../data/semantic
 SEMANTIC_CORES := semantic_whole semantic_chunks
 
 .PHONY: all up schema populate improved improved-schema down clean trec_eval requirements pool pool-rerank evaluate rerank-timing \
-	semantic-cores embed index-semantic semantic-queries evaluate-semantic pool-semantic
+	semantic-cores embed index-semantic semantic-queries evaluate-semantic pool-semantic \
+	final-runs final-evaluate final-sheet final-apply
 
 all: up schema populate
 
@@ -105,5 +106,19 @@ pool-semantic: semantic-queries
 	./scripts/pool_sheet.py --run queries/improved:$(IMPROVED_CORE) \
 		--run queries/semantic:semantic_whole --run queries/semantic:semantic_chunks \
 		--judged queries/baseline:$(CORE) --judged queries/baseline:$(IMPROVED_CORE) --judged queries/improved:$(IMPROVED_CORE)
+
+# M3 final comparison and ablation (scripts/final_eval.py). final-runs needs Solr, the embeddings in $(EMB) and the
+# re-ranking packages; the other targets work offline from the saved runs.
+final-runs:
+	./scripts/final_runs.py --emb $(EMB)
+
+final-evaluate:
+	./scripts/final_eval.py
+
+final-sheet:
+	./scripts/judging_sheet.py
+
+final-apply:
+	./scripts/apply_judgments.py
 
 include m3.mk

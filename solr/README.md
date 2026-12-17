@@ -85,6 +85,19 @@ make rerank-timing
 
 Times each re-ranking setup on every query (median of 5 runs, after one warm-up run that loads the model) and writes `results/rerank_timing.tsv`: the number of films and reviews scored, the time of the improved request, of the first stage (the same request with 3 reviews per film and their texts), of the model, and the time added (first stage + model − improved request).
 
+## Final system (M3)
+
+The final system fuses the improved request (weight 2) with semantic search over review chunks (weight 1) by reciprocal rank fusion, and for Q1 keeps only films whose audience score is at least 25 points above the Tomatometer. Every setup, including the document signals and the semantic runs, is scored on the same labels (`qrels/`).
+
+```sh
+make final-runs      # needs Solr, the semantic embeddings (EMB=...) and the models: writes every run
+make final-sheet     # writes ../data/judging/m3_final.md: labels to confirm and films not judged yet
+make final-apply     # reads the ticked sheet into qrels/ and judged/, and records it in judgements_m3_final.csv
+make final-evaluate  # offline: scores every setup, writes results/final/ and refreshes the older results
+```
+
+`results/final/` holds `summary.md` (main comparison, ablation, variants, fusion weight sweep, per-query AP), `rn_sequences.md` (relevant or not, top 10 of every query), `precision_recall.png` and `discussion.md`.
+
 ## Files
 
 ```
@@ -98,6 +111,10 @@ scripts/plot_pr.py              precision-recall plots
 scripts/pool_sheet.py           judging sheets for films not judged yet
 scripts/compare.py              comparison tables and chart of the setups
 scripts/rerank.py               re-ranking with a cross-encoder or a bi-encoder (used by query_solr.py and pool_sheet.py) and its timing
+scripts/final_runs.py           runs of every setup, and the 200-film lists that the final system fuses
+scripts/final_eval.py           final system, ablation and variants: scores, tables, R/N sequences, plots
+scripts/judging_sheet.py        judging sheet for the final comparison
+scripts/apply_judgments.py      reads the ticked sheet into qrels/ and judged/
 requirements.txt                Python packages of the re-ranking setups
 evaluate.sh                     one evaluation: queries, qrels, core, output folder
 filmsSchema.json                schema of a films core, not used yet
