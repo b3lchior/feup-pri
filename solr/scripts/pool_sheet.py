@@ -28,7 +28,11 @@ def parse_run(text):
 def top_films(query_file, uri, core, depth):
     query = json.load(open(query_file))
     query["params"]["rows"] = str(depth)
-    reply = requests.post(f"{uri}/{core}/select", json=query).json()
+    if "rerank" in query:
+        from rerank import rerank
+        reply = rerank(query, uri, core)
+    else:
+        reply = requests.post(f"{uri}/{core}/select", json=query).json()
     return [doc["film_imdb_id"] for doc in reply["response"]["docs"]]
 
 

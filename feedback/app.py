@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import threading
 from collections import Counter, defaultdict
 from html.parser import HTMLParser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -20,8 +21,42 @@ POSTERS = Path(os.environ.get("POSTER_MAP", ROOT / "posters.json"))
 FILMS_FILE = ROOT.parent / "data" / "documents" / "films.jsonl"
 SOLR_URL = os.environ.get("SOLR_URL", "http://localhost:8983/solr")
 SOLR_CORE = os.environ.get("SOLR_CORE", "reviews_improved")
+SEMANTIC_CORE = os.environ.get("SEMANTIC_CORE", "semantic_chunks")
+SEMANTIC_MODEL = os.environ.get("SEMANTIC_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
+# The final system of M3 (solr/scripts/final_eval.py): reciprocal rank fusion of the top 200 films of
+# the lexical ranking (weight 2) and of semantic search over review chunks (weight 1), with k = 60.
+RRF_K = 60
+FUSION_DEPTH = 200
+LEXICAL_WEIGHT = 2
+SEMANTIC_WEIGHT = 1
+# Nearest chunks the kNN query collects before they are grouped into films: enough for 200 films, and
+# deep enough that Solr's approximate search returns the films the evaluated (exact) search found.
+KNN_TOP_K = int(os.environ.get("KNN_TOP_K", "5000"))
+# The first semantic search reads the vectors from disk; later ones are faster.
+SEMANTIC_TIMEOUT = 120
+RANKINGS = ("final", "lexical")
+PERSPECTIVES = {"audience": "perspective:audience", "critic": "perspective:critic"}
+REVIEW_FIELDS = "id,film_imdb_id,film_title,film_year,film_genres,film_tomatometer,film_audience_score,film_imdb_rating,perspective,score,text,summary"
+# The improved request of M2 (solr/queries/improved/), with films collapsed to their best review.
+LEXICAL_PARAMS = {"defType": "edismax", "qf": "text summary^2 quote^2 film_plot_summary",
+                  "pf2": "text^2 summary^4 quote^4", "ps2": "2", "pf3": "text^2 summary^4 quote^4",
+                  "ps3": "2", "mm": "2<-25% 9<-3"}
+COLLAPSE = "{!collapse field=film_imdb_id}"
+HIGHLIGHT = {"fl": REVIEW_FIELDS, "hl": "true", "hl.fl": "text,summary,quote", "hl.method": "unified", "hl.snippets": 2,
+             "hl.fragsize": 260, "hl.tag.pre": "<em>", "hl.tag.post": "</em>", "hl.encoder": "html"}
 STOP = set("a an and are as at be been but by can for from had has have he her hers him his i if in into is it its me my of on or our she that the their them then there they this to too us was we were what when where which who will with you your film movie review reviews about although critics audience audiences liked dislike".split())
 TOKEN = re.compile(r"[a-z][a-z']{2,}")
+
+# Document signals a search can opt into, with the functions evaluated in
+# solr/scripts/make_signal_queries.py. The gap is computed here from the two film
+# scores (the same value as film_score_gap), so the M2 core is enough. A missing score counts as 0 in
+# the function, so the filter also requires a Tomatometer. Filters apply to both rankings, boosts to
+# the lexical one. The review rating is stored in a field called "score", hence field(score).
+SIGNALS = {
+    "audience_gap": {"filter": ["{!frange l=25}sub(film_audience_score,film_tomatometer)", "film_tomatometer:[* TO *]"]},
+    "rating_mixed": {"boost": "if(exists(field(score)),sub(1.25,abs(sub(field(score),0.5))),1)"},
+    "rating_low": {"boost": "if(exists(field(score)),sub(1.25,mul(0.5,field(score))),1)"},
+}
 
 
 def load_film_catalog():
@@ -111,12 +146,12 @@ def save_feedback(rows):
     STORE.write_text(json.dumps(rows, indent=2))
 
 
-def solr(params):
+def solr(params, core=SOLR_CORE, timeout=20):
     data = json.dumps(params).encode()
-    req = Request(f"{SOLR_URL}/{SOLR_CORE}/select", data=data,
+    req = Request(f"{SOLR_URL}/{core}/select", data=data,
                   headers={"Content-Type": "application/json"}, method="POST")
     try:
-        with urlopen(req, timeout=20) as response:
+        with urlopen(req, timeout=timeout) as response:
             return json.loads(response.read())
     except HTTPError as exc:
         body = exc.read().decode("utf-8", errors="replace")
@@ -198,11 +233,90 @@ def downrank_disliked(docs, terms, film_ids, shared_disliked_ids):
     return sorted(docs, key=lambda doc: float(doc.get("score") or 0), reverse=True)
 
 
+_encoder = None
+_encoder_lock = threading.Lock()
+
+
+def encode(query):
+    """Embed the query with the model of the semantic cores (loaded on the first search)."""
+    global _encoder
+    with _encoder_lock:
+        if _encoder is None:
+            from sentence_transformers import SentenceTransformer
+            _encoder = SentenceTransformer(SEMANTIC_MODEL)
+    return _encoder.encode(query, normalize_embeddings=True).tolist()
+
+
+def semantic_films(query, filters):
+    """The films nearest to the query, best first, each with its nearest chunk.
+
+    Solr returns the nearest chunks and the first chunk of each film is kept here, which gives the same
+    films as grouping by film: Solr's grouping takes seconds on a kNN query, this takes milliseconds.
+    Only docValues fields are read."""
+    vector = ",".join(f"{x:.6f}" for x in encode(query))
+    result = solr({"query": f"{{!knn f=vector topK={KNN_TOP_K}}}[{vector}]", "filter": filters,
+                   "fields": "id,film_imdb_id,parent_id,score", "params": {"rows": KNN_TOP_K}},
+                  core=SEMANTIC_CORE, timeout=SEMANTIC_TIMEOUT)
+    films = {}
+    for chunk in result.get("response", {}).get("docs", []):
+        films.setdefault(chunk["film_imdb_id"], chunk)
+        if len(films) == FUSION_DEPTH:
+            break
+    return films
+
+
+def fuse(*rankings):
+    scores = Counter()
+    for films, weight in rankings:
+        for rank, film in enumerate(list(films)[:FUSION_DEPTH], start=1):
+            scores[film] += weight / (RRF_K + rank)
+    return sorted(scores, key=lambda film: (-scores[film], film))
+
+
+def docs_by_id(ids, fields, core=SOLR_CORE):
+    if not ids:
+        return {}
+    result = solr({"query": "*:*", "filter": [f"id:({' OR '.join(quote_solr(i) for i in ids)})"],
+                   "fields": fields, "params": {"rows": len(ids)}}, core=core)
+    return {doc["id"]: doc for doc in result.get("response", {}).get("docs", [])}
+
+
+def semantic_results(films, nearest):
+    """Cards for the films only semantic search found: the passage that matched, with its review.
+
+    A few passages come from the film's plot summary instead of a review."""
+    chunks = [nearest[film] for film in films]
+    texts = docs_by_id([chunk["id"] for chunk in chunks], "id,chunk_text", core=SEMANTIC_CORE)
+    reviews = docs_by_id([chunk["parent_id"] for chunk in chunks], REVIEW_FIELDS)
+    results = {}
+    for film, chunk in zip(films, chunks):
+        passage = texts.get(chunk["id"], {}).get("chunk_text", "")
+        review = reviews.get(chunk["parent_id"])
+        catalog = FILM_CATALOG.get(film, {})
+        doc = dict(review) if review else {
+            "id": chunk["parent_id"], "film_imdb_id": film, "film_title": catalog.get("title", film),
+            "film_year": catalog.get("year"), "film_tomatometer": catalog.get("tomatometer"),
+            "film_audience_score": catalog.get("audience_score"), "film_imdb_rating": catalog.get("imdb_rating"),
+            "text": passage, "byline": "Plot summary · a passage with a similar meaning"}
+        doc["semantic_passage"] = passage
+        results[film] = doc
+    return results
+
+
 def search(payload):
     query = str(payload.get("query", "")).strip()
     user = str(payload.get("user", "Guest")).strip() or "Guest"
     if not query:
         raise ValueError("Enter a search description first.")
+    signal = str(payload.get("signal") or "").strip()
+    if signal and signal not in SIGNALS:
+        raise ValueError("Unknown document signal.")
+    ranking = str(payload.get("ranking") or "final").strip()
+    if ranking not in RANKINGS:
+        raise ValueError("Unknown ranking.")
+    perspective = str(payload.get("perspective") or "").strip()
+    if perspective and perspective not in PERSPECTIVES:
+        raise ValueError("Unknown review perspective.")
     query = normalize_query(query)
     if not query:
         raise ValueError("Enter some words to search for.")
@@ -231,27 +345,46 @@ def search(payload):
 
     boosts = [f"text:{quote_solr(term)}^0.2" for term in liked_terms]
     boosts += [f"film_imdb_id:{quote_solr(fid)}^1.0" for fid in consensus]
-    params = {
-        "query": query,
-        "fields": "id,film_imdb_id,film_title,film_year,film_genres,film_tomatometer,film_audience_score,film_imdb_rating,perspective,score,text,summary",
-        "filter": ["language:en"],
-        "params": {"defType": "edismax", "qf": "text summary^2 quote^2 film_plot_summary",
-                   "pf2": "text^2 summary^4 quote^4", "ps2": "2", "pf3": "text^2 summary^4 quote^4",
-                   "ps3": "2", "mm": "2<-25% 9<-3", "group": "true", "group.field": "film_imdb_id",
-                   "group.main": "true", "rows": 100, "fl": "id,film_imdb_id,film_title,film_year,film_genres,film_tomatometer,film_audience_score,film_imdb_rating,perspective,score,text,summary",
-                   "hl": "true", "hl.fl": "text,summary,quote", "hl.method": "unified", "hl.snippets": 2,
-                   "hl.fragsize": 260, "hl.tag.pre": "<em>", "hl.tag.post": "</em>", "hl.encoder": "html"},
-    }
+    filters = ["language:en"]
+    if perspective:
+        filters.append(PERSPECTIVES[perspective])
+    if signal:
+        filters += SIGNALS[signal].get("filter", [])
+    lexical_params = dict(LEXICAL_PARAMS)
     if boosts:
-        params["params"]["bq"] = boosts
-    result = solr(params)
+        lexical_params["bq"] = boosts
+    if signal and "boost" in SIGNALS[signal]:
+        lexical_params["boost"] = SIGNALS[signal]["boost"]
+
+    # Rank the films by their best review. Collapsing by film gives the same films in the same order as
+    # the grouped request that was evaluated, much faster. Dislikes need the text of each best review.
+    ranked = solr({"query": query, "fields": "film_imdb_id,score,text",
+                   "filter": filters + [COLLAPSE], "params": lexical_params | {"rows": FUSION_DEPTH}})
+    lexical = [doc["film_imdb_id"] for doc in downrank_disliked(
+        ranked.get("response", {}).get("docs", []), disliked_terms, disliked, shared_disliked)]
+    order, nearest, notice = lexical, {}, ""
+    if ranking == "final":
+        try:
+            nearest = semantic_films(query, filters)
+            order = fuse((lexical, LEXICAL_WEIGHT), (nearest, SEMANTIC_WEIGHT))
+        except Exception as exc:
+            ranking, nearest = "lexical", {}
+            reason = (str(exc).splitlines() or [type(exc).__name__])[0][:100]
+            notice = (f"Semantic search is not available, so these are keyword matches only. Check that Solr has "
+                      f"the {SEMANTIC_CORE} core and that sentence-transformers is installed. ({reason})")
+    order = order[:30]
+
+    # Details of the films shown: the best review of each keyword match, with highlights.
+    keyword_set = set(lexical)
+    keyword_films = [film for film in order if film in keyword_set]
+    result = solr({"query": query, "fields": REVIEW_FIELDS,
+                   "filter": filters + [COLLAPSE, f"film_imdb_id:({' OR '.join(quote_solr(f) for f in keyword_films)})"],
+                   "params": lexical_params | HIGHLIGHT | {"rows": len(keyword_films)}}) if keyword_films else {}
+    shown = {doc["film_imdb_id"]: doc for doc in result.get("response", {}).get("docs", [])}
+    shown.update(semantic_results([film for film in order if film not in shown and film in nearest], nearest))
+    docs = [shown[film] for film in order if film in shown]
     poster_paths = load_posters()
     highlights = result.get("highlighting", {})
-    docs = result.get("grouped", {}).get("film_imdb_id", {}).get("doclist", {}).get("docs")
-    if docs is None:
-        docs = result.get("response", {}).get("docs", [])
-    docs = downrank_disliked(docs, disliked_terms, disliked, shared_disliked)
-    docs = docs[:30]
     missing_summary_ids = [doc.get("film_imdb_id") for doc in docs if not doc.get("summary") and doc.get("film_imdb_id")]
     extra_summaries = review_summaries_for_films(missing_summary_ids)
     for doc in docs:
@@ -263,8 +396,12 @@ def search(payload):
         matched_field = next((field for field in ("text", "summary", "quote") if highlighted.get(field)), None)
         text_snippets = highlighted.get("text", [])
         summary_snippets = highlighted.get("summary", [])
-        doc["review_parts"] = highlight_parts(text_snippets[0]) if text_snippets else query_parts((doc.get("text") or "")[:500], query)
-        doc["review_match_source"] = {"text": "review text", "summary": "review summary", "quote": "critic quote"}.get(matched_field, "review text")
+        if doc.get("semantic_passage"):
+            doc["review_parts"] = query_parts(doc["semantic_passage"], query)
+            doc["review_match_source"] = "a passage with a similar meaning"
+        else:
+            doc["review_parts"] = highlight_parts(text_snippets[0]) if text_snippets else query_parts((doc.get("text") or "")[:500], query)
+            doc["review_match_source"] = {"text": "review text", "summary": "review summary", "quote": "critic quote"}.get(matched_field, "review text")
         doc["highlight_terms"] = list(dict.fromkeys(part["text"] for part in doc["review_parts"] if part["match"]))
         film = FILM_CATALOG.get(doc.get("film_imdb_id"), {})
         doc["film_summary"] = film.get("plot_summary", "")
@@ -276,10 +413,17 @@ def search(payload):
         doc["film_duration"] = film.get("duration_minutes")
         doc["film_genres"] = doc.get("film_genres") or film.get("genres", [])
         doc["review_excerpt"] = "".join(part["text"] for part in doc["review_parts"])
-    return {"results": docs, "feedback_count": len(personal), "personal_terms": liked_terms + disliked_terms,
+    message = ("Final system: keyword matches fused with semantic matches." if ranking == "final"
+               else "M2 eDisMax ranking (keyword matches only).")
+    if signal:
+        message += " A document signal is applied."
+    if boosts:
+        message += " Your feedback and qualifying shared consensus adjust the keyword matches."
+    return {"results": docs, "signal": signal, "ranking": ranking, "perspective": perspective,
+            "feedback_count": len(personal), "personal_terms": liked_terms + disliked_terms,
             "consensus_count": len(consensus), "shared_disliked_count": len(shared_disliked),
             "active_users": len({r.get("user") for r in feedback}),
-            "message": "Ranking includes your feedback and qualifying shared consensus." if boosts else "Baseline M2 eDisMax ranking. Add feedback to personalize later searches."}
+            "message": message, "notice": notice}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -337,5 +481,5 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     address = os.environ.get("FEEDBACK_HOST", "127.0.0.1")
     port = int(os.environ.get("FEEDBACK_PORT", "8000"))
-    print(f"Feedback prototype: http://{address}:{port} (Solr: {SOLR_URL}/{SOLR_CORE})")
+    print(f"Feedback prototype: http://{address}:{port} (Solr: {SOLR_URL}/{SOLR_CORE}, semantic core {SEMANTIC_CORE})")
     ThreadingHTTPServer((address, port), Handler).serve_forever()

@@ -6,12 +6,14 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 
+METRICS = {"map": "Average precision (last row: MAP)", "P_10": "Precision at 10", "recall_30": "Recall at 30"}
+
 
 def read_metrics(folder: Path):
     metrics = {}
     for line in open(folder / "trec_eval.txt"):
         name, query_id, value = line.split()
-        if name in ("map", "P_10"):
+        if name in METRICS:
             metrics.setdefault(query_id, {})[name] = float(value)
     return metrics
 
@@ -26,11 +28,13 @@ if __name__ == "__main__":
     names = list(setups)
     queries = sorted((q for q in setups[names[0]] if q != "all"), key=int) + ["all"]
 
-    print("| Query | " + " | ".join(f"{n} AP | {n} P@10" for n in names) + " |")
-    print("|---|" + "---|---|" * len(names))
-    for q in queries:
-        label = "MAP" if q == "all" else f"Q{q}"
-        print(f"| {label} | " + " | ".join(f"{setups[n][q]['map']:.3f} | {setups[n][q]['P_10']:.3f}" for n in names) + " |")
+    for metric, title in METRICS.items():
+        print(f"\n{title}\n")
+        print("| Query | " + " | ".join(names) + " |")
+        print("|---|" + "---|" * len(names))
+        for q in queries:
+            label = "mean" if q == "all" else f"Q{q}"
+            print(f"| {label} | " + " | ".join(f"{setups[n][q][metric]:.3f}" for n in names) + " |")
 
     positions = np.arange(len(queries))
     width = 0.8 / len(names)

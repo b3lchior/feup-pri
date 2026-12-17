@@ -2,6 +2,10 @@
 
 Search films by what their reviews say. This repository holds the data pipeline (Milestone 1, PRI, M.EIC, FEUP 2026/27): it downloads IMDb audience reviews and Rotten Tomatoes critic reviews, links the two through Wikidata, adds each film's English Wikipedia article, cleans the data, and builds the document collection.
 
+The search over that collection is in two other folders:
+- [`solr/`](solr/README.md) has the retrieval setups and their evaluation (Milestones 2 and 3), including the final system: keyword search fused with semantic search.
+- [`feedback/`](feedback/README.md) has the search site, which ranks films with that final system and collects relevance feedback.
+
 ## Requirements
 
 - Linux or macOS (on Windows, use WSL)
@@ -84,6 +88,9 @@ To rebuild everything from scratch: `make clean all`.
 feup-pri/
 ├── README.md
 ├── requirements.txt               Python packages, all with pinned versions
+├── solr/                          retrieval setups, judgements and evaluation (see solr/README.md)
+├── feedback/                      the search site (see feedback/README.md)
+├── documents/                     the milestone papers and slides
 ├── snapshot/                      the data taken from Wikidata and Wikipedia on 2026-10-23
 │   ├── links.csv                  IMDb ↔ Rotten Tomatoes links
 │   ├── wikipedia_titles.csv       English Wikipedia title of each film
