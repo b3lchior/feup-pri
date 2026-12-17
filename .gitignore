@@ -1,5 +1,4 @@
 data/
-feedback/posters.json
 project_files/
 .venv/
 **/__pycache__/
