@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+"""Evaluate M2, personal feedback, and three-member shared consensus."""
+
+import argparse
+import json
+import re
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+from urllib.request import Request, urlopen
+
+ROOT = Path(__file__).resolve().parents[2]
+STOP = set("a an and are as at be been but by can for from had has have he her hers him his i if in into is it its me my of on or our she that the their them then there they this to too us was we were what when where which who will with you your film movie review reviews about although critics audience audiences liked dislike".split())
+TOKEN = re.compile(r"[a-z][a-z']{2,}")
+
+
+def norm(value):
+    value = re.sub(r"[^\w\s']", " ", str(value).lower())
+    return " ".join(value.split())
+
+
+def quote(value):
+    return '"' + str(value).replace('\\', '\\\\').replace('"', '\\"') + '"'
+
+
+def solr(url, core, payload):
+    req = Request(f"{url.rstrip('/')}/{core}/select", data=json.dumps(payload).encode(),
+                  headers={"Content-Type": "application/json"}, method="POST")
+    with urlopen(req, timeout=60) as response:
+        return json.loads(response.read())
+
+
+def terms_for_films(url, core, ids, query):
+    counts = Counter()
+    for film_id in ids:
+        try:
+            data = solr(url, core, {"query": query, "filter": [f"film_imdb_id:{quote(film_id)}", "language:en"],
+                                   "fields": "text", "params": {"defType": "edismax", "qf": "text summary^2 quote^2 film_plot_summary",
+                                                                     "rows": 5, "sort": "score desc"}})
+            for doc in data.get("response", {}).get("docs", []):
+                counts.update(word for word in TOKEN.findall(doc.get("text", "").lower()) if word not in STOP)
+        except Exception as exc:
+            print(f"warning: could not read reviews for {film_id}: {exc}", file=sys.stderr)
+    return [word for word, _ in counts.most_common(8)]
+
+
+def query_request(template, boosts):
+    request = dict(template)
+    params = dict(request.get("params", {}))
+    params["rows"] = 1000
+    params["fl"] = "film_imdb_id,score"
+    if boosts:
+        params["bq"] = boosts
+    request["params"] = params
+    return request
+
+
+def ranking(response):
+    docs = response.get("grouped", {}).get("film_imdb_id", {}).get("doclist", {}).get("docs")
+    if docs is None:
+        docs = response.get("response", {}).get("docs", [])
+    return docs
+
+
+def downrank_disliked(docs, terms):
+    term_set = set(terms)
+    for doc in docs:
+        text_terms = set(TOKEN.findall((doc.get("text") or "").lower()))
+        matches = len(term_set & text_terms)
+        score = float(doc.get("score") or 0)
+        doc["score"] = score * max(0.25, 1.0 - 0.15 * matches)
+    return sorted(docs, key=lambda doc: float(doc.get("score") or 0), reverse=True)
+
+
+def metrics(ranked, relevant):
+    rel = set(relevant)
+    if not rel:
+        return None
+    seen = 0
+    precision_sum = 0.0
+    for rank, film in enumerate(ranked, 1):
+        if film in rel:
+            seen += 1
+            precision_sum += seen / rank
+    return {"AP": precision_sum / len(rel), "P@10": sum(f in rel for f in ranked[:10]) / 10,
+            "R@30": sum(f in rel for f in ranked[:30]) / len(rel)}
+
+
+def read_qrels(folder, user, query_id):
+    path = folder / user / f"{query_id}.txt"
+    if not path.exists():
+        return None
+    return [line.strip() for line in path.read_text().splitlines() if line.strip() and not line.startswith("#")]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--queries", type=Path, default=ROOT / "solr/queries/improved")
+    parser.add_argument("--qrels", type=Path, default=ROOT / "data/judging/personal_qrels")
+    parser.add_argument("--feedback", type=Path, default=ROOT / "feedback/feedback.json")
+    parser.add_argument("--held-out", required=True, help="Profile evaluated as the fourth member")
+    parser.add_argument("--members", nargs="+", default=["Catarina", "Sara", "João", "Tiago"])
+    parser.add_argument("--solr-url", default="http://localhost:8983/solr")
+    parser.add_argument("--core", default="reviews_improved")
+    parser.add_argument("--output", type=Path, help="Output path (default: feedback_results_<held-out>.json)")
+    args = parser.parse_args()
+    if args.held_out not in args.members or len(args.members) < 4:
+        parser.error("--held-out must be one of at least four --members")
+    feedback_rows = json.loads(args.feedback.read_text()) if args.feedback.exists() else []
+    unique_feedback = {}
+    for row in feedback_rows:
+        unique_feedback[(row.get("user", ""), norm(row.get("query", "")), row.get("film_id", ""))] = row
+    feedback = list(unique_feedback.values())
+    queries = sorted(args.queries.glob("*.json"))
+    output = {"held_out": args.held_out, "training_members": [u for u in args.members if u != args.held_out],
+              "systems": {name: [] for name in ("m2", "personal", "shared")}, "missing_qrels": [],
+              "excluded_feedback_films": {}}
+    averages = defaultdict(list)
+    for query_file in queries:
+        query_id = query_file.stem
+        template = json.loads(query_file.read_text())
+        query = norm(template.get("query", ""))
+        template["query"] = query
+        rows = [r for r in feedback if norm(r.get("query", "")) == query]
+        personal = [r for r in rows if r.get("user") == args.held_out]
+        training = [r for r in rows if r.get("user") in output["training_members"]]
+        personal_ids = {r["film_id"] for r in personal}
+        training_ids = {r["film_id"] for r in training}
+        excluded = personal_ids | training_ids
+        output["excluded_feedback_films"][query_id] = sorted(excluded)
+
+        votes = defaultdict(list)
+        for row in training:
+            votes[row["film_id"]].append(row.get("vote"))
+        consensus = [fid for fid, choices in votes.items()
+                     if len(choices) >= 3 and choices.count("like") / len(choices) >= 0.70]
+        personal_like = [r["film_id"] for r in personal if r.get("vote") == "like"]
+        personal_dislike = [r["film_id"] for r in personal if r.get("vote") == "dislike"]
+        liked_terms = terms_for_films(args.solr_url, args.core, personal_like, template["query"])
+        disliked_terms = terms_for_films(args.solr_url, args.core, personal_dislike, template["query"])
+        systems_boosts = {
+            "m2": [],
+            "personal": [f"text:{quote(t)}^1.5" for t in liked_terms],
+            "shared": [f"film_imdb_id:{quote(fid)}^2.0" for fid in consensus],
+        }
+        qrels = read_qrels(args.qrels, args.held_out, query_id)
+        if qrels is None:
+            output["missing_qrels"].append(f"{args.held_out}/{query_id}.txt")
+            continue
+        relevant = [fid for fid in qrels if fid not in excluded]
+        for system, boosts in systems_boosts.items():
+            docs = ranking(solr(args.solr_url, args.core, query_request(template, boosts)))
+            if system == "personal":
+                docs = downrank_disliked(docs, disliked_terms)
+            ranked = [doc["film_imdb_id"] for doc in docs
+                      if doc.get("film_imdb_id") and doc["film_imdb_id"] not in excluded][:30]
+            result = metrics(ranked, relevant)
+            output["systems"][system].append({"query": query_id, "metrics": result,
+                                               "feedback_movies_excluded": len(excluded),
+                                               "relevant_after_exclusion": len(set(relevant))})
+            if result:
+                averages[system].append(result)
+    output["macro_average"] = {
+        system: {metric: sum(row[metric] for row in rows) / len(rows) for metric in ("AP", "P@10", "R@30")}
+        for system, rows in averages.items() if rows
+    }
+    if args.output is None:
+        args.output = ROOT / "data/judging" / f"feedback_results_{args.held_out}.json"
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(output, indent=2, ensure_ascii=False) + "\n")
+    print(json.dumps({"output": str(args.output), "macro_average": output["macro_average"],
+                      "missing_qrels": output["missing_qrels"]}, indent=2, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()
