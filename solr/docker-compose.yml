@@ -8,7 +8,7 @@ services:
     ports:
       - "8983:8983"
     environment:
-      SOLR_HEAP: 2g
+      SOLR_HEAP: 4g
     volumes:
       - ../data/solr/home:/var/solr
     command: solr-precreate reviews
