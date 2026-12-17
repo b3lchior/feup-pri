@@ -10,6 +10,9 @@ Retrieval setups over the same 438,629 reviews, run in one Solr 10 container:
 | bi-encoder | `reviews_improved` | `improved_schema.json` | `queries/bi_encoder/` (the improved top 30 films, re-ordered by `all-MiniLM-L6-v2` embeddings) |
 | cross-encoder | `reviews_improved` | `improved_schema.json` | `queries/cross_encoder/` (the improved top 30 films, re-ordered by `ms-marco-MiniLM-L-6-v2`) |
 | cross-encoder, 100 films | `reviews_improved` | `improved_schema.json` | `queries/cross_encoder_100/` (the improved top 100 films, re-ordered the same way, top 30 kept) |
+| semantic, whole reviews | `semantic_whole` | `semantic_schema.json` (one `all-MiniLM-L6-v2` vector per review or plot, HNSW) | `queries/semantic/` (kNN with the improved sentence and filters) |
+| semantic, review chunks | `semantic_chunks` | `semantic_schema.json` (one vector per 150-word window, every 100 words) | `queries/semantic/` |
+| final system | `reviews_improved` + `semantic_chunks` | | improved and semantic chunks fused by reciprocal rank fusion (see [Final system](#final-system-m3)) |
 
 ## Requirements
 
@@ -27,6 +30,20 @@ make requirements # once: installs the re-ranking packages into ../.venv
 ```
 
 Each index build takes about 2 minutes and about 1 GB under `../data/solr/home`. After changing a schema or the stopword list, rebuild from scratch with `make clean && make && make improved`. Never run `make populate` on an existing index: replaced documents stay in the index until segments merge and distort the scores.
+
+### Semantic cores
+
+The semantic setups, the final system and the site need the review embeddings in `../data/semantic/{whole,chunks}` (`shard_*.npy` vectors with `shard_*.jsonl` metadata):
+
+```sh
+make embed           # encodes every review and plot with all-MiniLM-L6-v2: hours on a CPU (it resumes where it stopped)
+tar -xf ../data/semantic.tar -C ../data   # or unpack the shared copy instead (about 4.9 GB)
+make index-semantic  # creates semantic_whole and semantic_chunks, loads semantic_schema.json and posts the vectors
+```
+
+There are 440,122 whole-review vectors and 1,277,467 chunk vectors (1,730 of them from plot summaries). Each review is cut into windows of 150 words, one every 100 words, at most 20 per review. The vectors are normalised and compared by cosine similarity; Solr's kNN query searches an HNSW graph, so its results are approximate.
+
+Indexing the chunks takes about 17 minutes and 5 GB of disk. Solr reads the vectors outside its Java heap, through the operating system's file cache, so on a machine with 8 GB of RAM set `SOLR_HEAP` in `docker-compose.yml` to 2g.
 
 ## Queries
 
