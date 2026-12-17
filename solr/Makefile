@@ -9,7 +9,7 @@ SOURCE := ../data/documents/reviews.jsonl
 INDEX := ../data/solr/home
 IMPROVED_CORE := reviews_improved
 
-.PHONY: all up schema populate improved improved-schema down clean trec_eval pool evaluate
+.PHONY: all up schema populate improved improved-schema down clean trec_eval requirements pool pool-rerank evaluate rerank-timing
 
 all: up schema populate
 
@@ -53,13 +53,25 @@ trec_eval:
 	git clone https://github.com/usnistgov/trec_eval.git trec_eval
 	$(MAKE) -C trec_eval
 
+requirements:
+	../.venv/bin/python -m pip install -r requirements.txt
+
 pool:
 	./scripts/pool_sheet.py --run queries/improved:$(IMPROVED_CORE) --run queries/baseline:$(IMPROVED_CORE) --judged queries/baseline:$(CORE)
+
+pool-rerank:
+	./scripts/pool_sheet.py --run queries/cross_encoder_100:$(IMPROVED_CORE) --judged queries/baseline:$(CORE) --judged queries/baseline:$(IMPROVED_CORE) --judged queries/improved:$(IMPROVED_CORE) --out ../data/judging/rerank_pool
 
 evaluate:
 	./evaluate.sh queries/baseline qrels $(CORE) results/baseline
 	./evaluate.sh queries/baseline qrels $(IMPROVED_CORE) results/analysis_only
 	./evaluate.sh queries/improved qrels $(IMPROVED_CORE) results/improved
-	./scripts/compare.py results/baseline results/analysis_only results/improved
+	./evaluate.sh queries/bi_encoder qrels $(IMPROVED_CORE) results/bi_encoder
+	./evaluate.sh queries/cross_encoder qrels $(IMPROVED_CORE) results/cross_encoder
+	./evaluate.sh queries/cross_encoder_100 qrels $(IMPROVED_CORE) results/cross_encoder_100
+	./scripts/compare.py results/baseline results/analysis_only results/improved results/bi_encoder results/cross_encoder results/cross_encoder_100
+
+rerank-timing:
+	./scripts/rerank.py
 
 include m3.mk

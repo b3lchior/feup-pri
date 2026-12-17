@@ -16,6 +16,10 @@ def fetch_solr_results(query_file, solr_uri, collection):
         print(f"Error: Query file {query_file} not found.")
         sys.exit(1)
 
+    if "rerank" in query_params:
+        from rerank import rerank
+        return rerank(query_params, solr_uri, collection)
+
     uri = f"{solr_uri}/{collection}/select"
 
     try:
